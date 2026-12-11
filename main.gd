@@ -65,6 +65,9 @@ const ACH := [
 	{"id": "night", "n": "Ночная стража", "ic": "ic_moon", "d": "Играть ночью 10 минут", "goal": 600.0, "rw": "ins", "rn": 30.0},
 	{"id": "epi", "n": "Мудрец", "ic": "ic_insight", "d": "Купить 5 озарений", "goal": 5.0, "rw": "ins", "rn": 50.0},
 	{"id": "hex", "n": "Владыка земель", "ic": "tab_march", "d": "Владеть пятью гексами", "goal": 5.0, "rw": "gold", "rn": 400.0},
+	{"id": "trans", "n": "Вознесение", "ic": "ic_star", "d": "Пройти Трансценденцию", "goal": 1.0, "rw": "ins", "rn": 120.0},
+	{"id": "daily", "n": "Дар дня", "ic": "ic_gift", "d": "Забрать дар дня 3 раза", "goal": 3.0, "rw": "gold", "rn": 500.0},
+	{"id": "quest", "n": "Следопыт", "ic": "ic_compass", "d": "Завершить 5 поручений", "goal": 5.0, "rw": "ins", "rn": 60.0},
 	{"id": "off", "n": "Хранитель хроник", "ic": "hourglass", "d": "Вернуться после 3 часов", "goal": 10800.0, "rw": "ins", "rn": 80.0},
 ]
 
@@ -386,9 +389,15 @@ func new_state() -> Dictionary:
 		"bld": {"acad": 0, "work": 0, "barr": 0},
 		"cfg": {"scale": 1.0, "fps": 60, "toasts": true, "report": true},
 		"ins": 0.0,
+		"stars": 0,
+		"trans": 0,
+		"daily_at": 0.0,
+		"q_start": 0.0,
+		"q_end": 0.0,
+		"q_open": false,
 		"epi": {"mind": 0, "labor": 0, "moon": 0, "crystal": 0, "chron": 0},
 		"ach": {},
-		"stats": {"play": 0.0, "off": 0.0, "best_off": 0.0, "night": 0.0, "won": 0, "lost": 0, "day": 0, "hist": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+		"stats": {"daily_n": 0, "quest_n": 0, "play": 0.0, "off": 0.0, "best_off": 0.0, "night": 0.0, "won": 0, "lost": 0, "day": 0, "hist": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
 		"active": "trade",
 		"second": "",
 		"owned": ["%d,%d" % [HOME.x, HOME.y]],
@@ -407,10 +416,10 @@ func night_m() -> float:
 	return (1.2 + 0.02 * float(S["epi"]["moon"])) if (hr >= 22 or hr < 6) else 1.0
 
 func xp_mult() -> float:
-	return (1.0 + 0.08 * float(S["bld"]["acad"])) * night_m() * pow(1.03, float(S["epi"]["mind"]))
+	return (1.0 + 0.08 * float(S["bld"]["acad"])) * night_m() * pow(1.03, float(S["epi"]["mind"])) * star_m()
 
 func out_mult() -> float:
-	return (1.0 + 0.04 * float(S["lv"]["heraldry"])) * (1.0 + 0.08 * float(S["bld"]["work"])) * night_m()
+	return (1.0 + 0.04 * float(S["lv"]["heraldry"])) * (1.0 + 0.08 * float(S["bld"]["work"])) * night_m() * star_m() * 1.05
 
 func link_open() -> bool:
 	return int(S["lv"]["diplo"]) >= 5
@@ -526,7 +535,7 @@ func _ready() -> void:
 	var stack := Control.new()
 	stack.clip_contents = true
 	inner.add_child(stack)
-	pages = [build_castle(), build_craft(), build_map(), build_market(), build_settings(), build_epiphany(), build_ach(), build_stats()]
+	pages = [build_castle(), build_craft(), build_map(), build_market(), build_settings(), build_epiphany(), build_ach(), build_stats(), build_orders(), build_trans()]
 	for p in pages:
 		(p as Control).set_anchors_preset(Control.PRESET_FULL_RECT)
 		stack.add_child(p)
@@ -554,6 +563,9 @@ func _ready() -> void:
 			S["second"] = "farm"
 			S["glory"] = 70.0
 			S["ins"] = 128.0
+			S["stars"] = 3
+			S["trans"] = 1
+			S["lv"]["trade"] = 31
 			S["epi"].merge({"mind": 4, "labor": 2, "moon": 1, "crystal": 3}, true)
 			S["ach"] = {"grain": 2, "gold": 1, "won": 2}
 			S["stats"].merge({"play": 138000.0, "off": 86700.0, "best_off": 14000.0, "won": 14, "lost": 3, "night": 300.0, "hist": [1200.0, 3400.0, 2800.0, 5200.0, 4100.0, 7600.0, 3900.0]}, true)
@@ -651,6 +663,20 @@ func build_castle() -> Control:
 		tappable(mp, show_page.bind(int(m[2])))
 		medals.add_child(mp)
 	v.add_child(medals)
+	var medals2 := hbox(8)
+	for m in [["ic_compass", "Поручения", 8], ["ic_star", "Вознесение", 9]]:
+		var mp := box(PAPER, INK, 2, 6)
+		mp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var mh := hbox(6)
+		mh.alignment = BoxContainer.ALIGNMENT_CENTER
+		mh.add_child(img(m[0], 30))
+		var ml := lbl(m[1], 13, true)
+		ml.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mh.add_child(ml)
+		mp.add_child(mh)
+		tappable(mp, show_page.bind(int(m[2])))
+		medals2.add_child(mp)
+	v.add_child(medals2)
 	notice_box = box(INK, INK, 0, 10)
 	var nh := hbox(10)
 	var hg := img("hourglass_inv", 28, 42)
@@ -1002,7 +1028,9 @@ func skill_speed(id: String) -> float:
 
 func out_per_action(id: String, k: String) -> float:
 	var L: int = S["lv"][id]
-	var ess := 1.0 + ((0.05 + 0.005 * float(S["epi"]["crystal"])) * 3.0 * 1.1 if k == "rune" else 0.0)
+	var ess := 1.0
+	if k == "rune":
+		ess = (1.0 + 0.10 + 0.005 * float(S["epi"]["crystal"])) * 1.05  # эссенция 10% + хроматическая руна 5%
 	return float(SKILLS[id]["out"][k]) * float(L) * ms(L) * out_mult() * ess
 
 func sale_mult() -> float:
@@ -1014,7 +1042,14 @@ func strength() -> float:
 	for id in WAR:
 		var L: int = S["lv"][id]
 		base += float(L) * float(SKILLS[id]["str"]) * pow(1.25, float(L / 10))
+	base += float(S["lv"]["siege"]) * 1.15 * 0.5    # множитель заклинаний 1,15
 	return base * (1.0 + 0.08 * float(S["bld"]["barr"]))
+
+func charm() -> float:
+	return minf(0.4, 0.05 * float(S["lv"]["archery"]))
+
+func star_m() -> float:
+	return 1.0 + 0.10 * float(S["stars"])
 
 func tile_enemy(c: Vector2i) -> float:
 	var t := terrain_at(c)
@@ -1024,6 +1059,7 @@ func tile_enemy(c: Vector2i) -> float:
 	elif t == "h":
 		m = 1.4
 	m *= maxf(0.3, 1.0 - 0.005 * float(S["lv"]["diplo"]))
+	m *= 1.0 - charm()                                # очарование: 5% за ур. лучников, до 40%
 	return 8.0 * pow(float(tile_level(c)), 1.7) * m
 
 func net_rates() -> Dictionary:
@@ -1078,7 +1114,7 @@ func advance(dt: float, announce: bool) -> void:
 	stats_tick(dt, float(S["res"]["gold"]) - g0)
 
 func offline_sim(dt: float) -> void:
-	var cap := 4.0 * 3600.0 + 1800.0 * float(S["lv"]["chron"]) + 1200.0 * float(S["epi"]["chron"])
+	var cap := 8.0 * 3600.0 + 1800.0 * float(S["lv"]["chron"]) + 1200.0 * float(S["epi"]["chron"])
 	var secs := minf(dt, cap)
 	if secs < 30.0:
 		return
@@ -1245,6 +1281,9 @@ func ach_progress(id: String) -> float:
 		"epi": return float(epi_total())
 		"hex": return float((S["owned"] as Array).size())
 		"off": return float(S["stats"]["best_off"])
+		"trans": return float(S["trans"])
+		"daily": return float(S["stats"]["daily_n"])
+		"quest": return float(S["stats"]["quest_n"])
 	return 0.0
 
 func check_ach() -> void:
@@ -1286,6 +1325,240 @@ func stats_tick(dt: float, g_gain: float) -> void:
 		st["play"] = float(st["play"]) + dt
 		if night_m() > 1.0:
 			st["night"] = float(st["night"]) + dt
+
+
+# ---------- Поручения, дар дня, трансценденция
+const DAILY_MS := 57600.0      # 16 ч
+const QUEST_CD := 5400.0       # 90 мин
+const QUEST_T := 600.0         # 10 мин
+
+func income_per_sec() -> Dictionary:
+	return net_rates()
+
+func daily_left() -> float:
+	return maxf(0.0, float(S["daily_at"]) + DAILY_MS - Time.get_unix_time_from_system())
+
+func claim_daily() -> void:
+	if daily_left() > 0.0:
+		return
+	var r := net_rates()
+	var g := maxf(500.0, float(r["gold"]) * 3600.0)
+	S["res"]["gold"] += g
+	S["ins"] += 20.0
+	S["daily_at"] = Time.get_unix_time_from_system()
+	S["stats"]["daily_n"] += 1
+	float_text("+%s золота" % fmt(g))
+	flash(0.1)
+	update_ui()
+
+func quest_state() -> int:   # 0 готово к отправке, 1 в пути, 2 ждёт награду, 3 отдых
+	var now := Time.get_unix_time_from_system()
+	if float(S["q_end"]) > now:
+		return 1
+	if float(S["q_end"]) > 0.0 and float(S["q_start"]) > 0.0 and S.get("q_open", false):
+		return 2
+	if float(S["q_start"]) + QUEST_CD > now:
+		return 3
+	return 0
+
+func send_quest() -> void:
+	if quest_state() != 0:
+		return
+	var now := Time.get_unix_time_from_system()
+	S["q_start"] = now
+	S["q_end"] = now + QUEST_T
+	S["q_open"] = true
+	update_ui()
+
+func claim_quest() -> void:
+	if quest_state() != 2:
+		return
+	var r := net_rates()
+	var gold := maxf(120.0, float(r["gold"]) * 1200.0)
+	S["res"]["gold"] += gold
+	S["res"]["grain"] += maxf(60.0, float(r["grain"]) * 1200.0)
+	S["res"]["iron"] += maxf(10.0, float(r["iron"]) * 1200.0)
+	S["ins"] += 6.0
+	S["q_open"] = false
+	S["stats"]["quest_n"] += 1
+	float_text("Поручение: +%s золота" % fmt(gold))
+	update_ui()
+
+func trans_ready() -> bool:
+	return int(S["lv"]["trade"]) >= 25
+
+func trans_gain() -> int:
+	return 1 + (int(S["lv"]["trade"]) - 25) / 5
+
+func do_trans() -> void:
+	if not trans_ready():
+		toast("Нужна Торговля 25 уровня")
+		return
+	var gain := trans_gain()
+	var base := new_state()
+	for id in SKILLS:
+		S["lv"][id] = base["lv"][id]
+		S["xp"][id] = float(S["xp"].get(id, 0.0)) * 0.25     # сохраняется 25% опыта
+	S["res"] = base["res"]
+	S["bld"] = base["bld"]
+	S["owned"] = base["owned"]
+	S["marches"] = []
+	S["active"] = "trade"
+	S["second"] = ""
+	S["stars"] += gain
+	S["trans"] += 1
+	float_text("Трансценденция: +%d ★" % gain)
+	flash(0.3)
+	save_game()
+	refresh_all()
+	show_page(0)
+
+func export_save() -> void:
+	save_game()
+	DisplayServer.clipboard_set(Marshalls.utf8_to_base64(JSON.stringify(S)))
+	toast("Сохранение скопировано")
+
+func import_save() -> void:
+	var t := DisplayServer.clipboard_get()
+	var raw := Marshalls.base64_to_utf8(t.strip_edges())
+	var data = JSON.parse_string(raw)
+	if not (data is Dictionary) or not data.has("res") or not data.has("lv"):
+		toast("В буфере нет сохранения")
+		return
+	var base := new_state()
+	for k in base:
+		if data.has(k):
+			if base[k] is Dictionary:
+				for kk in data[k]:
+					base[k][kk] = data[k][kk]
+			else:
+				base[k] = data[k]
+	S = base
+	save_game()
+	refresh_all()
+	toast("Сохранение загружено")
+
+func build_orders() -> Control:
+	var v := vbox(9)
+	v.add_child(sub_header("Поручения", "ic_compass"))
+	v.add_child(section("Дар дня"))
+	var p := box(PAPER, INK, 2, 8)
+	var h := hbox(10)
+	p.add_child(h)
+	h.add_child(icon_tile("ic_gift", 50))
+	var c := vbox(1)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.add_child(lbl("Дар казны", 16, true))
+	var d := lbl("Золото за час дохода и очки озарения. Раз в 16 часов.", 12, false, MUT, true)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	c.add_child(d)
+	h.add_child(c)
+	var b := box(PAPER, INK, 2, 8)
+	b.custom_minimum_size = Vector2(88, 0)
+	var bl := lbl("", 13, true)
+	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_child(bl)
+	tappable(b, claim_daily)
+	h.add_child(b)
+	stat_lbls["d_b"] = b
+	stat_lbls["d_l"] = bl
+	v.add_child(p)
+	v.add_child(section("Экспедиция"))
+	var q := box(PAPER, INK, 2, 8)
+	var qh := hbox(10)
+	q.add_child(qh)
+	qh.add_child(icon_tile("ic_compass", 50))
+	var qc := vbox(1)
+	qc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	qc.add_child(lbl("Разведка границ", 16, true))
+	var qd := lbl("10 минут в пути, затем зерно, железо и золото. Новая — через 90 минут.", 12, false, MUT, true)
+	qd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	qc.add_child(qd)
+	qh.add_child(qc)
+	var qb := box(PAPER, INK, 2, 8)
+	qb.custom_minimum_size = Vector2(88, 0)
+	var ql := lbl("", 13, true)
+	ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qb.add_child(ql)
+	tappable(qb, func() -> void:
+		if quest_state() == 0:
+			send_quest()
+		else:
+			claim_quest())
+	qh.add_child(qb)
+	stat_lbls["q_b"] = qb
+	stat_lbls["q_l"] = ql
+	v.add_child(q)
+	return scroll_page(v)
+
+func build_trans() -> Control:
+	var v := vbox(9)
+	v.add_child(sub_header("Трансценденция", "ic_star"))
+	var card := box(INK, INK, 0, 12)
+	var cv := vbox(3)
+	card.add_child(cv)
+	var l1 := lbl("Звёзды", 14, false, PAPER)
+	cv.add_child(l1)
+	var l2 := lbl("", 32, true, PAPER)
+	cv.add_child(l2)
+	var l3 := lbl("", 12, false, PAPER, true)
+	l3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cv.add_child(l3)
+	stat_lbls["t2"] = l2
+	stat_lbls["t3"] = l3
+	v.add_child(card)
+	var n := lbl("Каждая звезда даёт +10% к опыту и добыче навсегда. Вознесение сбрасывает уровни, ресурсы, постройки и завоёванные земли. Остаются: озарения, достижения, слава и 25% накопленного опыта.", 13, false, MUT, true)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(n)
+	var b := box(PAPER, INK, 2, 12)
+	var bl := lbl("", 16, true)
+	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_child(bl)
+	tappable(b, do_trans_confirm)
+	stat_lbls["t_b"] = b
+	stat_lbls["t_l"] = bl
+	v.add_child(b)
+	return scroll_page(v)
+
+var trans_armed := false
+func do_trans_confirm() -> void:
+	if not trans_ready():
+		toast("Нужна Торговля 25 уровня")
+		return
+	if not trans_armed:
+		trans_armed = true
+		toast("Нажмите ещё раз для вознесения")
+		get_tree().create_timer(3.0).timeout.connect(func() -> void: trans_armed = false)
+		return
+	trans_armed = false
+	do_trans()
+
+func refresh_extra() -> void:
+	if cur_page == 8:
+		var dl := daily_left()
+		(stat_lbls["d_l"] as Label).text = "Забрать" if dl <= 0.0 else fmt_time(dl)
+		(stat_lbls["d_b"] as PanelContainer).add_theme_stylebox_override("panel", sbox(RED if dl <= 0.0 else Color(0, 0, 0, 0), RED if dl <= 0.0 else MUT, 2, 8))
+		(stat_lbls["d_l"] as Label).add_theme_color_override("font_color", PAPER if dl <= 0.0 else MUT)
+		var qs := quest_state()
+		var now := Time.get_unix_time_from_system()
+		var txt := "Отправить"
+		if qs == 1:
+			txt = fmt_time(float(S["q_end"]) - now)
+		elif qs == 2:
+			txt = "Забрать"
+		elif qs == 3:
+			txt = fmt_time(float(S["q_start"]) + QUEST_CD - now)
+		(stat_lbls["q_l"] as Label).text = txt
+		var hot := qs == 2
+		(stat_lbls["q_b"] as PanelContainer).add_theme_stylebox_override("panel", sbox(RED if hot else (INK if qs == 0 else Color(0, 0, 0, 0)), RED if hot else (INK if qs == 0 else MUT), 2, 8))
+		(stat_lbls["q_l"] as Label).add_theme_color_override("font_color", PAPER if (hot or qs == 0) else MUT)
+	elif cur_page == 9:
+		(stat_lbls["t2"] as Label).text = "%d ★" % S["stars"]
+		(stat_lbls["t3"] as Label).text = "Бонус +%d%% · вознесений: %d" % [int(S["stars"]) * 10, S["trans"]]
+		var ok := trans_ready()
+		(stat_lbls["t_l"] as Label).text = ("Вознестись: +%d ★" % trans_gain()) if ok else "Нужна Торговля 25 ур. (сейчас %d)" % S["lv"]["trade"]
+		(stat_lbls["t_b"] as PanelContainer).add_theme_stylebox_override("panel", sbox(RED if ok else Color(0, 0, 0, 0), RED if ok else MUT, 2, 12))
+		(stat_lbls["t_l"] as Label).add_theme_color_override("font_color", PAPER if ok else MUT)
 
 # ---------- Эффекты
 func ensure_fx() -> void:
@@ -1612,9 +1885,11 @@ func build_settings() -> Control:
 	v.add_child(action_chip("Сохранить сейчас", func() -> void:
 		save_game()
 		toast("Сохранено")))
+	v.add_child(action_chip("Скопировать сохранение", export_save))
+	v.add_child(action_chip("Загрузить из буфера обмена", import_save))
 	reset_chip = action_chip("Сбросить прогресс", reset_game)
 	v.add_child(reset_chip)
-	var info := lbl("Medieval Idle 1.2 · Godot 4.4\nГрафика сжата под экраны HD+ (720×1600): игра легче и быстрее грузится. Прогресс сохраняется сам каждые 5 секунд.", 12, false, MUT, true)
+	var info := lbl("Medieval Idle 1.4 · Godot 4.4\nГрафика сжата под экраны HD+ (720×1600): игра легче и быстрее грузится. Прогресс сохраняется сам каждые 5 секунд.", 12, false, MUT, true)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info)
 	return scroll_page(v)
@@ -1740,6 +2015,7 @@ func refresh_all() -> void:
 
 func update_ui() -> void:
 	refresh_sub()
+	refresh_extra()
 	var r := net_rates()
 	for k in RES:
 		(res_lbl[k] as Label).text = fmt(S["res"][k])
