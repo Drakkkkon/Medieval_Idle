@@ -6,6 +6,7 @@ const PAPER := Color("d8ccae")
 const RED := Color("a8281b")
 const MUT := Color("43392b")
 const HBarS := preload("res://hbar.gd")
+const BarsS := preload("res://bars.gd")
 const DotsS := preload("res://dots.gd")
 
 const RES := ["gold", "grain", "iron", "rune"]
@@ -15,24 +16,24 @@ const RES_SHORT := {"gold": "зол.", "grain": "зерн.", "iron": "жел.", 
 const RES_ICON := {"gold": "coins", "grain": "wheat", "iron": "iron", "rune": "rune"}
 
 const SKILLS := {
-	"knight": {"n": "Рыцарство", "ic": "helmet", "kind": "war", "diff": 1.0, "str": 10.0, "cons": {"grain": 0.3}, "e": "Сила отряда +10 за ур. · зерно −0,3/с", "d": "Рыцарство: тренировка воинов. Каждый уровень даёт +10 к силе отряда. Пока идёт обучение, расходуется зерно."},
-	"archery": {"n": "Стрельба", "ic": "bow", "kind": "war", "diff": 1.1, "str": 7.0, "cons": {"grain": 0.4}, "e": "Сила отряда +7 за ур. · зерно −0,4/с", "d": "Стрельба: +7 к силе отряда за уровень. Расходует зерно."},
-	"siege": {"n": "Осадное дело", "ic": "trebuchet", "kind": "war", "diff": 1.4, "str": 16.0, "cons": {"grain": 0.6, "iron": 0.1}, "e": "Сила отряда +16 за ур. · зерно −0,6/с, железо −0,1/с", "d": "Осадное дело: +16 к силе отряда за уровень. Расходует зерно и железо."},
-	"forge": {"n": "Ковка", "ic": "anvil", "kind": "res", "diff": 1.0, "out": {"iron": 0.5}, "e": "Железо +0,5/с за ур.", "d": "Ковка: пока вы куёте, добывается железо — по 0,5 в секунду за уровень."},
-	"farm": {"n": "Земледелие", "ic": "plow", "kind": "res", "diff": 1.0, "out": {"grain": 1.0}, "e": "Зерно +1/с за ур.", "d": "Земледелие: по 1 зерну в секунду за уровень. Зерно нужно для обучения и походов."},
-	"trade": {"n": "Торговля", "ic": "scales", "kind": "res", "diff": 1.0, "out": {"gold": 1.5}, "e": "Золото +1,5/с за ур. · цены на рынке лучше", "d": "Торговля: по 1,5 золота в секунду за уровень и +2% к цене продажи на рынке."},
-	"alch": {"n": "Алхимия", "ic": "flask", "kind": "res", "diff": 1.6, "out": {"rune": 0.05}, "cons": {"iron": 0.2}, "e": "Руны +0,05/с за ур. · железо −0,2/с", "d": "Алхимия: превращает железо в руны."},
-	"diplo": {"n": "Дипломатия", "ic": "scroll", "kind": "court", "diff": 3.0, "e": "Походы быстрее на 3% за ур. · с 5 ур. — связь умений", "d": "Дипломатия: походы короче на 3% за уровень (до 60%). С 5 уровня открывается связь: второе умение идёт параллельно на половинной скорости."},
-	"heraldry": {"n": "Геральдика", "ic": "lion", "kind": "court", "diff": 3.0, "e": "+4% ко всей добыче за ур.", "d": "Геральдика: +4% ко всей добыче и доходу за уровень."},
-	"chron": {"n": "Хроники", "ic": "book", "kind": "court", "diff": 3.0, "e": "Офлайн-прогресс +30 мин за ур.", "d": "Хроники: умения идут и без вас дольше — +30 минут за уровень (базово 4 часа)."},
+	"knight": {"n": "Рыцарство", "ic": "helmet", "kind": "war", "diff": 1.0, "T": 10.0, "xpa": 9.0, "str": 10.0, "cons": {"grain": 3.0}, "d": "Рыцарство: тренировка воинов. Сила отряда растёт с уровнем, каждые 10 уровней ещё ×1,25. Идёт только когда вы выбрали его занятием; тратит зерно."},
+	"archery": {"n": "Стрельба", "ic": "bow", "kind": "war", "diff": 1.1, "T": 10.0, "xpa": 9.0, "str": 7.0, "cons": {"grain": 4.0}, "d": "Стрельба: +7 к силе отряда за уровень, ×1,25 каждые 10 уровней. Тратит зерно."},
+	"siege": {"n": "Осадное дело", "ic": "trebuchet", "kind": "war", "diff": 1.4, "T": 12.0, "xpa": 12.0, "str": 16.0, "cons": {"grain": 7.2, "iron": 1.2}, "d": "Осадное дело: +16 к силе отряда за уровень, ×1,25 каждые 10 уровней. Тратит зерно и железо."},
+	"forge": {"n": "Ковка", "ic": "anvil", "kind": "res", "diff": 1.0, "T": 8.0, "xpa": 6.0, "out": {"iron": 2.4}, "d": "Ковка: добывает железо. В фоне работает на четверти скорости, в фокусе — на полной. Каждые 10 уровней добыча ×1,3."},
+	"farm": {"n": "Земледелие", "ic": "plow", "kind": "res", "diff": 1.0, "T": 5.0, "xpa": 4.5, "out": {"grain": 3.0}, "d": "Земледелие: растит зерно для обучения и походов. В фоне — четверть скорости. Каждые 10 уровней ×1,3."},
+	"trade": {"n": "Торговля", "ic": "scales", "kind": "res", "diff": 1.0, "T": 6.0, "xpa": 5.5, "out": {"gold": 5.4}, "d": "Торговля: приносит золото. На 10 уровне цены на рынке ×1,4, на 20 — ещё ×1,4. Каждые 10 уровней добыча ×1,3."},
+	"alch": {"n": "Алхимия", "ic": "flask", "kind": "res", "diff": 1.6, "T": 10.0, "xpa": 10.0, "out": {"rune": 0.3}, "cons": {"iron": 2.0}, "d": "Алхимия: превращает железо в руны. В фоне — четверть скорости."},
+	"diplo": {"n": "Дипломатия", "ic": "scroll", "kind": "court", "diff": 3.0, "T": 20.0, "xpa": 15.0, "d": "Дипломатия: каждый уровень делает врагов на 0,5% слабее, походы на 3% короче (до 60%). Особые бонусы на 10, 20, 30 уровне. С 5 уровня — связь: второе умение идёт параллельно на половинной скорости."},
+	"heraldry": {"n": "Геральдика", "ic": "lion", "kind": "court", "diff": 3.0, "T": 20.0, "xpa": 15.0, "d": "Геральдика: +4% ко всей добыче за уровень."},
+	"chron": {"n": "Хроники", "ic": "book", "kind": "court", "diff": 3.0, "T": 20.0, "xpa": 15.0, "d": "Хроники: офлайн-прогресс дольше на 30 минут за уровень (базово 4 часа). На 10 уровне вся добыча ещё ×1,1."},
 }
 const WAR := ["knight", "archery", "siege"]
 const REAR := ["forge", "farm", "trade", "alch"]
 const COURT := ["diplo", "heraldry", "chron"]
 const BLD := {
-	"acad": {"n": "Академия", "ic": "book", "cost": {"gold": 150}, "gr": 1.7, "e": "Обучение быстрее на 8% за ур."},
-	"work": {"n": "Мастерские", "ic": "anvil", "cost": {"gold": 120, "iron": 20}, "gr": 1.65, "e": "Добыча умений больше на 8% за ур."},
-	"barr": {"n": "Казармы", "ic": "banner", "cost": {"gold": 200, "iron": 30}, "gr": 1.7, "e": "Сила отряда больше на 8% за ур."},
+	"acad": {"n": "Академия", "ic": "book", "cost": {"gold": 400}, "gr": 1.9, "e": "Обучение быстрее на 8% за ур."},
+	"work": {"n": "Мастерские", "ic": "anvil", "cost": {"gold": 300, "iron": 50}, "gr": 1.9, "e": "Добыча умений больше на 8% за ур."},
+	"barr": {"n": "Казармы", "ic": "banner", "cost": {"gold": 500, "iron": 80}, "gr": 1.9, "e": "Сила отряда больше на 8% за ур."},
 }
 
 const GRID := ["ffpmm", "fppsm", "wphse", "wwpee", "wfpse"]
@@ -48,6 +49,24 @@ const TERRAIN := {
 }
 const RANKS := [[0, "Оруженосец"], [60, "Рыцарь"], [200, "Барон"], [600, "Граф"], [1500, "Герцог"], [4000, "Король"]]
 const MAX_SQUADS := 3
+const EPI := {
+	"mind": {"n": "Острый ум", "ic": "book", "base": 60.0, "d": "+3% опыта за каждое озарение"},
+	"labor": {"n": "Тихий труд", "ic": "anvil", "base": 55.0, "d": "Фоновые ремёсла быстрее на 2%"},
+	"moon": {"n": "Лунный свет", "ic": "ic_moon", "base": 50.0, "d": "Ночной бонус +2% (сейчас ×1,2)"},
+	"crystal": {"n": "Кристальный запас", "ic": "ic_essence", "base": 110.0, "d": "Шанс эссенции +0,5%"},
+	"chron": {"n": "Хроника дней", "ic": "hourglass", "base": 60.0, "d": "Офлайн-запас дольше на 20 минут"},
+}
+const EPI_ORDER := ["mind", "labor", "moon", "crystal", "chron"]
+const ACH := [
+	{"id": "grain", "n": "Первая добыча", "ic": "wheat", "d": "Накопить 200 зерна", "goal": 200.0, "rw": "gold", "rn": 30.0},
+	{"id": "forge", "n": "Кузнец", "ic": "anvil", "d": "Достичь 10 уровня Ковки", "goal": 10.0, "rw": "ins", "rn": 40.0},
+	{"id": "gold", "n": "Торговый дом", "ic": "coins", "d": "Накопить 1 000 золота", "goal": 1000.0, "rw": "ins", "rn": 60.0},
+	{"id": "won", "n": "Первый поход", "ic": "helmet", "d": "Выиграть один бой", "goal": 1.0, "rw": "ins", "rn": 25.0},
+	{"id": "night", "n": "Ночная стража", "ic": "ic_moon", "d": "Играть ночью 10 минут", "goal": 600.0, "rw": "ins", "rn": 30.0},
+	{"id": "epi", "n": "Мудрец", "ic": "ic_insight", "d": "Купить 5 озарений", "goal": 5.0, "rw": "ins", "rn": 50.0},
+	{"id": "hex", "n": "Владыка земель", "ic": "tab_march", "d": "Владеть пятью гексами", "goal": 5.0, "rw": "gold", "rn": 400.0},
+	{"id": "off", "n": "Хранитель хроник", "ic": "hourglass", "d": "Вернуться после 3 часов", "goal": 10800.0, "rw": "ins", "rn": 80.0},
+]
 
 var f_reg: Font
 var f_bold: Font
@@ -82,6 +101,20 @@ var act_bar: Control
 var act_info: Label
 var bld_ui := {}
 var stalled := {}
+var epi_ui := {}
+var ins_lbl: Label
+var ins_rate_lbl: Label
+var ach_ui := {}
+var ach_cnt: Label
+var stat_lbls := {}
+var stat_bars: Control
+var stat_days: Array = []
+var stat_rates := {}
+var fx: Control
+var ach_t := 0.0
+var cfg_ui := {}
+var reset_chip: PanelContainer
+var reset_armed := false
 var market_ui: Array = []
 var map_box: Control
 var hex_nodes := {}
@@ -143,8 +176,13 @@ func tappable(c: Control, cb: Callable) -> void:
 		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.pressed:
 				c.set_meta("pp", ev.global_position)
+				c.pivot_offset = c.size / 2.0
+				create_tween().tween_property(c, "scale", Vector2(0.97, 0.97), 0.06)
 			elif c.has_meta("pp") and (ev.global_position - (c.get_meta("pp") as Vector2)).length() < 14.0:
-				cb.call())
+				create_tween().tween_property(c, "scale", Vector2.ONE, 0.1)
+				cb.call()
+			else:
+				create_tween().tween_property(c, "scale", Vector2.ONE, 0.1))
 
 func img(n: String, w: float, h := -1.0) -> TextureRect:
 	var t := TextureRect.new()
@@ -248,15 +286,6 @@ func hex_dist(a: Vector2i, b: Vector2i) -> int:
 func tile_level(c: Vector2i) -> int:
 	return maxi(1, hex_dist(c, HOME))
 
-func tile_enemy(c: Vector2i) -> float:
-	var t := terrain_at(c)
-	var m := 1.0
-	if t == "e":
-		m = 1.8
-	elif t == "h":
-		m = 1.4
-	return 8.0 * pow(float(tile_level(c)), 1.7) * m
-
 func win_chance(c: Vector2i) -> float:
 	return clampf(strength() / tile_enemy(c) * 0.5, 0.05, 0.97)
 
@@ -340,8 +369,10 @@ func resolve_marches() -> void:
 				S["res"][rk] += 25.0 * L * (1.0 if rk != "rune" else 0.1)
 			var g := 10.0 * L + (15.0 if terrain_at(c) == "h" else 0.0)
 			S["glory"] += g
+			S["stats"]["won"] += 1
 			toast("Победа! %s взят. +%s золота, +%d славы" % [TERRAIN[terrain_at(c)]["n"], fmt(gold), int(g)])
 		else:
+			S["stats"]["lost"] += 1
 			toast("Отряд разбит у гекса «%s». Попробуйте усилить армию." % TERRAIN[terrain_at(c)]["n"])
 	if changed:
 		refresh_all()
@@ -353,6 +384,11 @@ func new_state() -> Dictionary:
 		"lv": {"knight": 1, "archery": 1, "siege": 1, "forge": 1, "farm": 1, "trade": 1, "alch": 1, "diplo": 0, "heraldry": 0, "chron": 0},
 		"xp": {},
 		"bld": {"acad": 0, "work": 0, "barr": 0},
+		"cfg": {"scale": 1.0, "fps": 60, "toasts": true, "report": true},
+		"ins": 0.0,
+		"epi": {"mind": 0, "labor": 0, "moon": 0, "crystal": 0, "chron": 0},
+		"ach": {},
+		"stats": {"play": 0.0, "off": 0.0, "best_off": 0.0, "night": 0.0, "won": 0, "lost": 0, "day": 0, "hist": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
 		"active": "trade",
 		"second": "",
 		"owned": ["%d,%d" % [HOME.x, HOME.y]],
@@ -362,14 +398,19 @@ func new_state() -> Dictionary:
 		"last": Time.get_unix_time_from_system(),
 	}
 
-func xp_need(id: String) -> float:
-	return 20.0 * float(SKILLS[id]["diff"]) * pow(1.32, float(S["lv"][id]))
+var offline_mode := false
+
+func night_m() -> float:
+	if offline_mode:
+		return 1.0
+	var hr: int = Time.get_time_dict_from_system()["hour"]
+	return (1.2 + 0.02 * float(S["epi"]["moon"])) if (hr >= 22 or hr < 6) else 1.0
 
 func xp_mult() -> float:
-	return 1.0 + 0.08 * float(S["bld"]["acad"])
+	return (1.0 + 0.08 * float(S["bld"]["acad"])) * night_m() * pow(1.03, float(S["epi"]["mind"]))
 
 func out_mult() -> float:
-	return (1.0 + 0.04 * float(S["lv"]["heraldry"])) * (1.0 + 0.08 * float(S["bld"]["work"]))
+	return (1.0 + 0.04 * float(S["lv"]["heraldry"])) * (1.0 + 0.08 * float(S["bld"]["work"])) * night_m()
 
 func link_open() -> bool:
 	return int(S["lv"]["diplo"]) >= 5
@@ -382,13 +423,6 @@ func slots() -> Array:
 		out.append([S["second"], 0.5])
 	return out
 
-func strength() -> float:
-	var lv: Dictionary = S["lv"]
-	var base := 5.0
-	for id in WAR:
-		base += float(lv[id]) * float(SKILLS[id]["str"])
-	return base * (1.0 + 0.08 * float(S["bld"]["barr"]))
-
 func passive_rates() -> Dictionary:
 	var r := {"gold": 0.0, "grain": 0.0, "iron": 0.0, "rune": 0.0}
 	for k in S["owned"]:
@@ -400,76 +434,6 @@ func passive_rates() -> Dictionary:
 	for k in r:
 		r[k] *= mult
 	return r
-
-func net_rates() -> Dictionary:
-	var r := passive_rates()
-	for sl in slots():
-		var id: String = sl[0]
-		if stalled.has(id):
-			continue
-		var d: Dictionary = SKILLS[id]
-		var sp: float = sl[1]
-		if d.has("out"):
-			for k in d["out"]:
-				r[k] += float(d["out"][k]) * float(S["lv"][id]) * out_mult() * sp
-		if d.has("cons"):
-			for k in d["cons"]:
-				r[k] -= float(d["cons"][k]) * sp
-	return r
-
-func advance(dt: float, announce: bool) -> void:
-	var pr := passive_rates()
-	for k in RES:
-		S["res"][k] += pr[k] * dt
-	stalled.clear()
-	for sl in slots():
-		var id: String = sl[0]
-		var d: Dictionary = SKILLS[id]
-		var eff: float = dt * float(sl[1])
-		if d.has("cons"):
-			for k in d["cons"]:
-				eff = minf(eff, float(S["res"][k]) / float(d["cons"][k]))
-			if eff < dt * float(sl[1]) - 0.0001:
-				stalled[id] = true
-			for k in d["cons"]:
-				S["res"][k] = maxf(0.0, float(S["res"][k]) - float(d["cons"][k]) * eff)
-		if eff <= 0.0:
-			continue
-		if d.has("out"):
-			for k in d["out"]:
-				S["res"][k] += float(d["out"][k]) * float(S["lv"][id]) * out_mult() * eff
-		S["xp"][id] = float(S["xp"].get(id, 0.0)) + eff * xp_mult()
-		while S["xp"][id] >= xp_need(id):
-			S["xp"][id] -= xp_need(id)
-			S["lv"][id] += 1
-			if announce:
-				toast("%s: уровень %d" % [d["n"], S["lv"][id]])
-
-func offline_sim(dt: float) -> void:
-	var cap := 4.0 * 3600.0 + 1800.0 * float(S["lv"]["chron"])
-	var secs := minf(dt, cap)
-	if secs < 30.0:
-		return
-	var before_res: Dictionary = S["res"].duplicate()
-	var before_lv: Dictionary = S["lv"].duplicate()
-	var t := 0.0
-	while t < secs:
-		var step := minf(2.0, secs - t)
-		advance(step, false)
-		t += step
-	var parts: Array = []
-	for k in RES:
-		var diff: float = float(S["res"][k]) - float(before_res[k])
-		if absf(diff) >= 1.0:
-			parts.append("%s%s %s" % ["+" if diff > 0 else "−", fmt(absf(diff)), RES_GEN[k]])
-	var lvs: Array = []
-	for id in SKILLS:
-		if S["lv"][id] > before_lv[id]:
-			lvs.append("%s %d→%d" % [SKILLS[id]["n"], before_lv[id], S["lv"][id]])
-	var txt := "Пока вас не было %s: %s" % [fmt_time(secs), ", ".join(parts.slice(0, 3))]
-	if lvs.size() > 0:
-		txt += ". Уровни: " + ", ".join(lvs.slice(0, 3))
-	S["report"] = txt
 
 func bld_cost(id: String) -> Dictionary:
 	var d: Dictionary = BLD[id]
@@ -541,6 +505,7 @@ func _ready() -> void:
 	f_fraktur = load("res://fonts/UnifrakturCook-Bold.ttf")
 	randomize()
 	load_game()
+	apply_cfg()
 	var bg := ColorRect.new()
 	bg.color = PAPER
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -561,7 +526,7 @@ func _ready() -> void:
 	var stack := Control.new()
 	stack.clip_contents = true
 	inner.add_child(stack)
-	pages = [build_castle(), build_craft(), build_map(), build_market()]
+	pages = [build_castle(), build_craft(), build_map(), build_market(), build_settings(), build_epiphany(), build_ach(), build_stats()]
 	for p in pages:
 		(p as Control).set_anchors_preset(Control.PRESET_FULL_RECT)
 		stack.add_child(p)
@@ -571,6 +536,13 @@ func _ready() -> void:
 	show_page(0)
 	refresh_all()
 	for a in OS.get_cmdline_user_args():
+		if a == "--sim":
+			var t := 0.0
+			for hour in 6:
+				for i in 360:
+					advance(10.0, false)
+				print("h", hour + 1, " res=", S["res"], " lv=", S["lv"])
+			get_tree().quit()
 		if a == "--demo":
 			S["lv"].merge({"trade": 4, "forge": 3, "farm": 2, "knight": 3, "archery": 2, "diplo": 5, "alch": 2}, true)
 			S["xp"] = {"forge": 14.0, "farm": 20.0, "trade": 30.0, "knight": 25.0, "diplo": 22.0}
@@ -581,6 +553,10 @@ func _ready() -> void:
 			S["active"] = "forge"
 			S["second"] = "farm"
 			S["glory"] = 70.0
+			S["ins"] = 128.0
+			S["epi"].merge({"mind": 4, "labor": 2, "moon": 1, "crystal": 3}, true)
+			S["ach"] = {"grain": 2, "gold": 1, "won": 2}
+			S["stats"].merge({"play": 138000.0, "off": 86700.0, "best_off": 14000.0, "won": 14, "lost": 3, "night": 300.0, "hist": [1200.0, 3400.0, 2800.0, 5200.0, 4100.0, 7600.0, 3900.0]}, true)
 			S["report"] = "Пока вас не было 3 ч 12 мин: +5 480 золота, +2 140 зерна, +380 железа. Уровни: Ковка 2→3, Торговля 3→4"
 			refresh_all()
 		if a.begins_with("--page="):
@@ -601,20 +577,6 @@ func scroll_page(content: Control) -> ScrollContainer:
 	m.add_child(content)
 	sc.add_child(m)
 	return sc
-
-func brand() -> Control:
-	var v := vbox(3)
-	var h := hbox(6)
-	var t := lbl("Medieval Idle", 25, true, INK)
-	t.add_theme_font_override("font", f_fraktur)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(t)
-	var r := lbl("Ранг: Барон", 15, false, MUT, true)
-	rank_lbls.append(r)
-	h.add_child(r)
-	v.add_child(h)
-	v.add_child(rule())
-	return v
 
 func page_title(t: String, right := "") -> Control:
 	var v := vbox(3)
@@ -646,6 +608,10 @@ func build_castle() -> Control:
 	var h1 := lbl("Крепость Эльдрон", 25, true)
 	h1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(h1)
+	var rk := lbl("", 15, false, MUT, true)
+	rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rank_lbls.append(rk)
+	v.add_child(rk)
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 14)
@@ -670,8 +636,26 @@ func build_castle() -> Control:
 	var pic := box(PAPER, INK, 3, 4)
 	pic.add_child(img("castle", 300, 120))
 	v.add_child(pic)
+	var medals := hbox(8)
+	for m in [["ic_insight", "Эпифании", 5], ["ic_laurel", "Достижения", 6], ["ic_ledger", "Книга", 7]]:
+		var mp := box(PAPER, INK, 2, 6)
+		mp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var mv := vbox(1)
+		var mi := img(m[0], 38)
+		mi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		mv.add_child(mi)
+		var ml := lbl(m[1], 12, true)
+		ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mv.add_child(ml)
+		mp.add_child(mv)
+		tappable(mp, show_page.bind(int(m[2])))
+		medals.add_child(mp)
+	v.add_child(medals)
 	notice_box = box(INK, INK, 0, 10)
 	var nh := hbox(10)
+	var hg := img("hourglass_inv", 28, 42)
+	hg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nh.add_child(hg)
 	notice_lbl = lbl("", 14, false, PAPER)
 	notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -757,7 +741,7 @@ func skill_row(id: String) -> Control:
 	var bar = HBarS.new()
 	bar.custom_minimum_size = Vector2(0, 12)
 	col.add_child(bar)
-	var e := lbl(d["e"], 11, false, MUT, true)
+	var e := lbl(skill_effect(id), 11, false, MUT, true)
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(e)
 	h.add_child(col)
@@ -782,7 +766,7 @@ func skill_row(id: String) -> Control:
 func build_craft() -> Control:
 	var v := vbox(8)
 	v.add_child(page_title("Ремёсла и умения", " "))
-	var hint := lbl("Выберите занятие: оно растёт и приносит добычу, даже когда вы не в игре.", 13, false, MUT, true)
+	var hint := lbl("Выберите занятие — оно растёт на полной скорости. Ремёсла «Фон» тоже трудятся, на 25%. Всё идёт и без вас.", 13, false, MUT, true)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hint)
 	v.add_child(section("Воинское дело"))
@@ -794,7 +778,7 @@ func build_craft() -> Control:
 	v.add_child(section("Двор"))
 	for id in COURT:
 		v.add_child(skill_row(id))
-	skill_info = lbl("Нажмите на умение, чтобы начать заниматься им. Ещё раз — остановить.", 14, false, MUT, true)
+	skill_info = lbl("Нажмите на умение, чтобы заняться им: оно вырастет быстрее всего. Ремёсла в фоне работают на четверти скорости, прогресс и уровни не теряются.", 14, false, MUT, true)
 	skill_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(skill_info)
 	return scroll_page(v)
@@ -984,16 +968,6 @@ func market_row(give: String, give_n: float, get_k: String, get_n: float, title:
 	market_ui.append({"icons": [ig, ig2], "panel": p, "give": give, "n": give_n, "get": get_k, "gn": get_n, "lbls": [a, b]})
 	return p
 
-func trade(give: String, n: float, get_k: String, gn: float) -> void:
-	var m: float = 1.0 + 0.02 * float(S["lv"]["trade"]) if get_k == "gold" else 1.0
-	var cost := {give: n}
-	if can_pay(cost):
-		pay(cost)
-		S["res"][get_k] += gn * m
-		refresh_all()
-	else:
-		toast("Не хватает: %s" % RES_GEN[give])
-
 func build_market() -> Control:
 	var v := vbox(10)
 	v.add_child(page_title("Рынок", ""))
@@ -1005,9 +979,644 @@ func build_market() -> Control:
 	v.add_child(market_row("gold", 60, "grain", 100, "60 золота → зерно"))
 	v.add_child(market_row("gold", 110, "iron", 50, "110 золота → железо"))
 	v.add_child(market_row("gold", 140, "rune", 1, "140 золота → руна"))
-	var n := lbl("Торговля улучшает цену продажи: +2% за уровень.", 14, false, MUT, true)
+	var n := lbl("Торговля улучшает цену продажи: +2% за уровень, ×1,4 за каждые 10 уровней.", 14, false, MUT, true)
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(n)
+	return scroll_page(v)
+
+
+func ms(L: int) -> float:
+	return pow(1.3, float(L / 10))
+
+func xp_need(id: String) -> float:
+	return 90.0 * float(SKILLS[id]["diff"]) * pow(1.13, float(S["lv"][id]) - 1.0)
+
+func skill_speed(id: String) -> float:
+	if S["active"] == id:
+		return 1.0
+	if link_open() and S["second"] == id:
+		return 0.5
+	if SKILLS[id]["kind"] == "res":
+		return 0.25 * (1.0 + 0.02 * float(S["epi"]["labor"]))
+	return 0.0
+
+func out_per_action(id: String, k: String) -> float:
+	var L: int = S["lv"][id]
+	var ess := 1.0 + ((0.05 + 0.005 * float(S["epi"]["crystal"])) * 3.0 * 1.1 if k == "rune" else 0.0)
+	return float(SKILLS[id]["out"][k]) * float(L) * ms(L) * out_mult() * ess
+
+func sale_mult() -> float:
+	var L: int = S["lv"]["trade"]
+	return (1.0 + 0.02 * float(L)) * pow(1.4, float(L / 10))
+
+func strength() -> float:
+	var base := 5.0
+	for id in WAR:
+		var L: int = S["lv"][id]
+		base += float(L) * float(SKILLS[id]["str"]) * pow(1.25, float(L / 10))
+	return base * (1.0 + 0.08 * float(S["bld"]["barr"]))
+
+func tile_enemy(c: Vector2i) -> float:
+	var t := terrain_at(c)
+	var m := 1.0
+	if t == "e":
+		m = 1.8
+	elif t == "h":
+		m = 1.4
+	m *= maxf(0.3, 1.0 - 0.005 * float(S["lv"]["diplo"]))
+	return 8.0 * pow(float(tile_level(c)), 1.7) * m
+
+func net_rates() -> Dictionary:
+	var r := passive_rates()
+	for id in SKILLS:
+		var d: Dictionary = SKILLS[id]
+		var sp := skill_speed(id)
+		if sp <= 0.0 or stalled.has(id):
+			continue
+		var T: float = d["T"]
+		if d.has("out"):
+			for k in d["out"]:
+				r[k] += out_per_action(id, k) / T * sp
+		if d.has("cons"):
+			for k in d["cons"]:
+				r[k] -= float(d["cons"][k]) / T * sp
+	return r
+
+func advance(dt: float, announce: bool) -> void:
+	var g0: float = S["res"]["gold"]
+	S["ins"] += ins_rate() / 60.0 * dt
+	var pr := passive_rates()
+	for k in RES:
+		S["res"][k] += pr[k] * dt
+	stalled.clear()
+	for id in SKILLS:
+		var sp := skill_speed(id)
+		if sp <= 0.0:
+			continue
+		var d: Dictionary = SKILLS[id]
+		var T: float = d["T"]
+		var eff := dt * sp
+		if d.has("cons"):
+			for k in d["cons"]:
+				eff = minf(eff, float(S["res"][k]) / (float(d["cons"][k]) / T))
+			if eff < dt * sp - 0.0001:
+				stalled[id] = true
+			for k in d["cons"]:
+				S["res"][k] = maxf(0.0, float(S["res"][k]) - float(d["cons"][k]) / T * eff)
+		if eff <= 0.0:
+			continue
+		if d.has("out"):
+			for k in d["out"]:
+				S["res"][k] += out_per_action(id, k) / T * eff
+		S["xp"][id] = float(S["xp"].get(id, 0.0)) + float(d["xpa"]) / T * eff * xp_mult()
+		while S["xp"][id] >= xp_need(id):
+			S["xp"][id] -= xp_need(id)
+			S["lv"][id] += 1
+			if announce:
+				toast("%s: уровень %d" % [d["n"], S["lv"][id]])
+				flash(0.1)
+	stats_tick(dt, float(S["res"]["gold"]) - g0)
+
+func offline_sim(dt: float) -> void:
+	var cap := 4.0 * 3600.0 + 1800.0 * float(S["lv"]["chron"]) + 1200.0 * float(S["epi"]["chron"])
+	var secs := minf(dt, cap)
+	if secs < 30.0:
+		return
+	var before_res: Dictionary = S["res"].duplicate()
+	var before_lv: Dictionary = S["lv"].duplicate()
+	offline_mode = true
+	var t := 0.0
+	while t < secs:
+		var step := minf(10.0, secs - t)
+		advance(step, false)
+		t += step
+	offline_mode = false
+	S["stats"]["off"] = float(S["stats"]["off"]) + secs
+	S["stats"]["best_off"] = maxf(float(S["stats"]["best_off"]), secs)
+	var parts: Array = []
+	for k in RES:
+		var diff: float = float(S["res"][k]) - float(before_res[k])
+		if absf(diff) >= 1.0:
+			parts.append("%s%s %s" % ["+" if diff > 0 else "−", fmt(absf(diff)), RES_GEN[k]])
+	var lvs: Array = []
+	for id in SKILLS:
+		if S["lv"][id] > before_lv[id]:
+			lvs.append("%s %d→%d" % [SKILLS[id]["n"], before_lv[id], S["lv"][id]])
+	var txt := "Пока вас не было %s: %s" % [fmt_time(secs), ", ".join(parts.slice(0, 3))]
+	if lvs.size() > 0:
+		txt += ". Уровни: " + ", ".join(lvs.slice(0, 3))
+	S["report"] = txt if S["cfg"]["report"] else ""
+
+func skill_effect(id: String) -> String:
+	var d: Dictionary = SKILLS[id]
+	var T: float = d["T"]
+	var L: int = S["lv"][id]
+	var bits: Array = []
+	if d["kind"] == "war":
+		bits.append("сила +%s" % fmt(float(L) * float(d["str"]) * pow(1.25, float(L / 10))))
+		for k in d["cons"]:
+			bits.append("%s %s/цикл" % [fmt_signed(-float(d["cons"][k])), RES_GEN[k]])
+		return "цикл %d с · %s" % [int(T), ", ".join(bits)]
+	if d["kind"] == "res":
+		for k in d["out"]:
+			bits.append("+%s %s" % [fmt1(out_per_action(id, k)), RES_GEN[k]])
+		var t := "каждые %d с: %s" % [int(T), ", ".join(bits)]
+		if d.has("cons"):
+			for k in d["cons"]:
+				t += " (−%s %s)" % [fmt1(float(d["cons"][k])), RES_GEN[k]]
+		return t
+	if id == "diplo":
+		return "враги −%s%% · походы −%d%%" % [fmt1(0.5 * L), mini(60, 3 * L)]
+	if id == "heraldry":
+		return "вся добыча +%d%%" % (4 * L)
+	return "офлайн-запас %s" % fmt_time(4.0 * 3600.0 + 1800.0 * L)
+
+func fmt1(v: float) -> String:
+	if v >= 100.0:
+		return fmt(v)
+	return ("%.1f" % v).replace(".", ",")
+
+func fmt_signed(v: float) -> String:
+	return ("%s%s" % ["+" if v >= 0 else "−", fmt1(absf(v))])
+
+func skill_line(id: String, speed: float) -> String:
+	var d: Dictionary = SKILLS[id]
+	var T: float = d["T"]
+	var bits: Array = ["%s опыта/с" % fmt1(float(d["xpa"]) / T * xp_mult() * speed)]
+	if d.has("out"):
+		for k in d["out"]:
+			bits.append("%s %s" % [fmt_rate(out_per_action(id, k) / T * speed), RES_GEN[k]])
+	if d.has("cons"):
+		for k in d["cons"]:
+			bits.append("%s %s" % [fmt_rate(-float(d["cons"][k]) / T * speed), RES_GEN[k]])
+	var t := ", ".join(bits)
+	if stalled.has(id):
+		t = "не хватает ресурсов — занятие замедлено"
+	return t
+
+func trade(give: String, n: float, get_k: String, gn: float) -> void:
+	var m: float = sale_mult() if get_k == "gold" else 1.0
+	var cost := {give: n}
+	if can_pay(cost):
+		pay(cost)
+		S["res"][get_k] += gn * m
+		float_text("+%s %s" % [fmt(gn * m), RES_GEN[get_k]])
+		refresh_all()
+	else:
+		toast("Не хватает: %s" % RES_GEN[give])
+
+func toast(t: String) -> void:
+	if not S["cfg"]["toasts"]:
+		return
+	toast_lbl.text = t
+	toast_box.modulate.a = 1.0
+	if toast_tw:
+		toast_tw.kill()
+	toast_tw = create_tween()
+	toast_tw.tween_interval(2.6)
+	toast_tw.tween_property(toast_box, "modulate:a", 0.0, 0.5)
+
+func apply_cfg() -> void:
+	var c: Dictionary = S["cfg"]
+	get_window().content_scale_factor = float(c["scale"])
+	Engine.max_fps = int(c["fps"])
+
+func brand() -> Control:
+	var v := vbox(3)
+	var h := hbox(6)
+	var t := lbl("Medieval Idle", 25, true, INK)
+	t.add_theme_font_override("font", f_fraktur)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(t)
+	var gear := box(PAPER, PAPER, 0, 0)
+	gear.add_child(img("gear", 40))
+	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tappable(gear, show_page.bind(4))
+	h.add_child(gear)
+	v.add_child(h)
+	v.add_child(rule())
+	return v
+
+
+# ---------- Озарения, достижения, статистика
+func hero_level() -> int:
+	var t := 0
+	for id in SKILLS:
+		t += int(S["lv"][id])
+	return t
+
+func ins_rate() -> float:      # очков в минуту
+	return 1.0 * (1.0 + 0.02 * float(hero_level()))
+
+func epi_cost(id: String) -> float:
+	var n := float(S["epi"][id])
+	var b: float = EPI[id]["base"]
+	var e := b * pow(1.12, n)
+	var cap := b * 2000.0
+	if e <= cap:
+		return e
+	var n0 := log(2000.0) / log(1.12)
+	return cap + b * 0.05 * (n - n0)
+
+func epi_total() -> int:
+	var t := 0
+	for id in EPI:
+		t += int(S["epi"][id])
+	return t
+
+func buy_epi(id: String) -> void:
+	var c := epi_cost(id)
+	if float(S["ins"]) < c:
+		toast("Не хватает очков озарения")
+		return
+	S["ins"] -= c
+	S["epi"][id] += 1
+	float_text("%s · ур. %d" % [EPI[id]["n"], S["epi"][id]])
+	flash(0.12)
+	update_ui()
+
+func ach_progress(id: String) -> float:
+	match id:
+		"grain": return float(S["res"]["grain"])
+		"forge": return float(S["lv"]["forge"])
+		"gold": return float(S["res"]["gold"])
+		"won": return float(S["stats"]["won"])
+		"night": return float(S["stats"]["night"])
+		"epi": return float(epi_total())
+		"hex": return float((S["owned"] as Array).size())
+		"off": return float(S["stats"]["best_off"])
+	return 0.0
+
+func check_ach() -> void:
+	for a in ACH:
+		var st := int(S["ach"].get(a["id"], 0))
+		if st == 0 and ach_progress(a["id"]) >= float(a["goal"]):
+			S["ach"][a["id"]] = 1
+			toast("Достижение: %s" % a["n"])
+			flash(0.1)
+
+func claim_ach(id: String) -> void:
+	if int(S["ach"].get(id, 0)) != 1:
+		return
+	for a in ACH:
+		if a["id"] == id:
+			S["ach"][id] = 2
+			if a["rw"] == "gold":
+				S["res"]["gold"] += float(a["rn"])
+				float_text("+%s золота" % fmt(float(a["rn"])))
+			else:
+				S["ins"] += float(a["rn"])
+				float_text("+%s озарения" % fmt(float(a["rn"])))
+	update_ui()
+
+func day_index() -> int:
+	return int((Time.get_unix_time_from_system() + 18000.0) / 86400.0)
+
+func stats_tick(dt: float, g_gain: float) -> void:
+	var st: Dictionary = S["stats"]
+	var d := day_index()
+	if int(st["day"]) != d:
+		var shift := mini(7, d - int(st["day"])) if int(st["day"]) > 0 else 0
+		for i in shift:
+			(st["hist"] as Array).pop_front()
+			(st["hist"] as Array).append(0.0)
+		st["day"] = d
+	st["hist"][6] = float(st["hist"][6]) + maxf(0.0, g_gain)
+	if not offline_mode:
+		st["play"] = float(st["play"]) + dt
+		if night_m() > 1.0:
+			st["night"] = float(st["night"]) + dt
+
+# ---------- Эффекты
+func ensure_fx() -> void:
+	if fx == null:
+		fx = Control.new()
+		fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(fx)
+
+func flash(a := 0.16) -> void:
+	ensure_fx()
+	var r := ColorRect.new()
+	r.color = Color(INK.r, INK.g, INK.b, 0.0)
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(r)
+	var tw := create_tween()
+	tw.tween_property(r, "color:a", a, 0.08)
+	tw.tween_property(r, "color:a", 0.0, 0.35)
+	tw.tween_callback(r.queue_free)
+
+func float_text(t: String) -> void:
+	ensure_fx()
+	var l := lbl(t, 20, true, RED)
+	l.add_theme_color_override("font_outline_color", PAPER)
+	l.add_theme_constant_override("outline_size", 6)
+	var vp := get_viewport_rect().size
+	l.position = Vector2(vp.x * 0.5 - 90.0, vp.y * 0.42)
+	l.custom_minimum_size = Vector2(180, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fx.add_child(l)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 70.0, 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
+	tw.chain().tween_callback(l.queue_free)
+
+func pop(c: Control) -> void:
+	c.pivot_offset = c.size / 2.0
+	var tw := create_tween()
+	tw.tween_property(c, "scale", Vector2(1.04, 1.04), 0.08)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.12)
+
+# ---------- Страницы: Эпифании / Достижения / Книга учёта
+func sub_header(title: String, icon: String) -> Control:
+	var v := vbox(3)
+	var h := hbox(8)
+	if icon != "":
+		h.add_child(img(icon, 40))
+	var a := lbl(title, 26, true, INK)
+	a.add_theme_font_override("font", f_fraktur)
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(a)
+	var back := box(PAPER, INK, 2, 6)
+	back.add_child(lbl("Назад", 14, true))
+	tappable(back, show_page.bind(0))
+	h.add_child(back)
+	v.add_child(h)
+	v.add_child(rule())
+	return v
+
+func build_epiphany() -> Control:
+	var v := vbox(9)
+	v.add_child(sub_header("Эпифании", ""))
+	var card := box(INK, INK, 0, 10)
+	var h := hbox(12)
+	h.add_child(img("ic_insight_inv", 56))
+	var col := vbox(1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(lbl("Очки озарения", 14, false, PAPER))
+	ins_lbl = lbl("0", 32, true, PAPER)
+	col.add_child(ins_lbl)
+	ins_rate_lbl = lbl("", 12, false, PAPER, true)
+	col.add_child(ins_rate_lbl)
+	h.add_child(col)
+	card.add_child(h)
+	v.add_child(card)
+	v.add_child(section("Озарения"))
+	for id in EPI_ORDER:
+		var d: Dictionary = EPI[id]
+		var p := box(PAPER, INK, 2, 7)
+		var row := hbox(10)
+		p.add_child(row)
+		row.add_child(icon_tile(d["ic"], 46))
+		var c2 := vbox(0)
+		c2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var t := lbl("", 15, true)
+		c2.add_child(t)
+		var e := lbl(d["d"], 12, false, MUT, true)
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c2.add_child(e)
+		row.add_child(c2)
+		var b := box(PAPER, INK, 2, 8)
+		b.custom_minimum_size = Vector2(62, 0)
+		var bl := lbl("", 14, true)
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(bl)
+		tappable(b, buy_epi.bind(id))
+		row.add_child(b)
+		epi_ui[id] = {"t": t, "b": b, "bl": bl, "p": p}
+		v.add_child(p)
+	var n := lbl("Цена растёт ×1,12 за каждую покупку, а когда вырастет в 2 000 раз — дальше плавно. Озарения сохраняются навсегда.", 12, false, MUT, true)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(n)
+	return scroll_page(v)
+
+func build_ach() -> Control:
+	var v := vbox(9)
+	v.add_child(sub_header("Достижения", "ic_laurel"))
+	ach_cnt = lbl("", 15, true)
+	v.add_child(ach_cnt)
+	for a in ACH:
+		var p := box(PAPER, INK, 2, 7)
+		var row := hbox(10)
+		p.add_child(row)
+		var tile := icon_tile(a["ic"], 46)
+		row.add_child(tile)
+		var c2 := vbox(2)
+		c2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var t := lbl(a["n"], 15, true)
+		c2.add_child(t)
+		var e := lbl(a["d"], 12, false, MUT, true)
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c2.add_child(e)
+		var bar := HBarS.new()
+		bar.custom_minimum_size = Vector2(0, 10)
+		c2.add_child(bar)
+		row.add_child(c2)
+		var b := box(PAPER, INK, 2, 8)
+		b.custom_minimum_size = Vector2(76, 0)
+		var bl := lbl("", 13, true)
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(bl)
+		tappable(b, claim_ach.bind(a["id"]))
+		row.add_child(b)
+		ach_ui[a["id"]] = {"t": t, "e": e, "bar": bar, "b": b, "bl": bl, "p": p}
+		v.add_child(p)
+	return scroll_page(v)
+
+func build_stats() -> Control:
+	var v := vbox(9)
+	v.add_child(sub_header("Книга учёта", "ic_ledger"))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	for k in [["play", "Время игры"], ["off", "Офлайн"], ["marches", "Походы"], ["epi", "Озарений"]]:
+		var p := box(PAPER, INK, 2, 7)
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var c := vbox(0)
+		c.add_child(lbl(k[1], 12, false, MUT, true))
+		var l := lbl("", 17, true)
+		c.add_child(l)
+		stat_lbls[k[0]] = l
+		p.add_child(c)
+		g.add_child(p)
+	v.add_child(g)
+	v.add_child(section("Золото за 7 дней"))
+	var bp := box(PAPER, INK, 2, 8)
+	var bv := vbox(2)
+	stat_bars = BarsS.new()
+	bv.add_child(stat_bars)
+	var dr := HBoxContainer.new()
+	dr.add_theme_constant_override("separation", 0)
+	for i in 7:
+		var l := lbl("", 12)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dr.add_child(l)
+		stat_days.append(l)
+	bv.add_child(dr)
+	bp.add_child(bv)
+	v.add_child(bp)
+	v.add_child(section("Доход в час"))
+	for k in RES:
+		var row := hbox(6)
+		row.add_child(img(RES_ICON[k], 24))
+		row.add_child(lbl(RES_NAME[k], 15))
+		row.add_child(DotsS.new())
+		var l := lbl("", 15, true)
+		stat_rates[k] = l
+		row.add_child(l)
+		v.add_child(row)
+	var rec := lbl("", 12, false, MUT, true)
+	rec.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stat_lbls["rec"] = rec
+	v.add_child(rec)
+	return scroll_page(v)
+
+func refresh_sub() -> void:
+	if cur_page == 5:
+		ins_lbl.text = fmt(S["ins"])
+		ins_rate_lbl.text = "+%s в минуту, растёт с уровнем героя" % fmt1(ins_rate())
+		for id in EPI_ORDER:
+			var u: Dictionary = epi_ui[id]
+			var c := epi_cost(id)
+			(u["t"] as Label).text = "%s · %d" % [EPI[id]["n"], S["epi"][id]]
+			(u["bl"] as Label).text = fmt(c)
+			var ok: bool = float(S["ins"]) >= c
+			(u["b"] as PanelContainer).add_theme_stylebox_override("panel", sbox(PAPER if ok else Color(0, 0, 0, 0), INK if ok else MUT, 2, 8))
+			(u["bl"] as Label).add_theme_color_override("font_color", INK if ok else MUT)
+	elif cur_page == 6:
+		var done := 0
+		for a in ACH:
+			var id: String = a["id"]
+			var st := int(S["ach"].get(id, 0))
+			var u: Dictionary = ach_ui[id]
+			var pr := ach_progress(id)
+			var goal: float = a["goal"]
+			if st == 2:
+				done += 1
+			var hidden: bool = id == "off" and st == 0 and pr <= 0.0
+			(u["t"] as Label).text = "???" if hidden else String(a["n"])
+			(u["bar"] as Control).set_value(1.0 if st > 0 else pr / goal)
+			var bp: PanelContainer = u["b"]
+			var bl: Label = u["bl"]
+			if st == 2:
+				bl.text = "Получено"
+				bp.add_theme_stylebox_override("panel", sbox(INK, INK, 2, 8))
+				bl.add_theme_color_override("font_color", PAPER)
+			elif st == 1:
+				bl.text = "Забрать"
+				bp.add_theme_stylebox_override("panel", sbox(RED, RED, 2, 8))
+				bl.add_theme_color_override("font_color", PAPER)
+			else:
+				var pv := minf(pr, goal)
+				bl.text = "%s / %s" % [fmt(pv), fmt(goal)] if id != "night" and id != "off" else "%d%%" % int(100.0 * pv / goal)
+				bp.add_theme_stylebox_override("panel", sbox(Color(0, 0, 0, 0), MUT, 2, 8))
+				bl.add_theme_color_override("font_color", MUT)
+		ach_cnt.text = "Получено: %d из %d" % [done, ACH.size()]
+	elif cur_page == 7:
+		var st: Dictionary = S["stats"]
+		(stat_lbls["play"] as Label).text = fmt_time(float(st["play"]))
+		(stat_lbls["off"] as Label).text = fmt_time(float(st["off"]))
+		(stat_lbls["marches"] as Label).text = "%d побед · %d пораж." % [st["won"], st["lost"]]
+		(stat_lbls["epi"] as Label).text = str(epi_total())
+		stat_bars.set_vals(st["hist"])
+		var wd := ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]
+		var now := Time.get_unix_time_from_system() + 18000.0
+		for i in 7:
+			var dd := Time.get_datetime_dict_from_unix_time(int(now - float(6 - i) * 86400.0))
+			(stat_days[i] as Label).text = wd[dd["weekday"]]
+		var r := net_rates()
+		for k in RES:
+			(stat_rates[k] as Label).text = fmt_rate(r[k] * 3600.0).replace("/с", "/ч")
+		(stat_lbls["rec"] as Label).text = "Рекорд оффлайна: %s." % fmt_time(float(st["best_off"]))
+
+# ---------- Настройки
+func chips_row(key: String, opts: Array) -> Control:
+	var h := hbox(6)
+	var items: Array = []
+	for o in opts:
+		var p := box(PAPER, INK, 2, 7)
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var l := lbl(o[0], 14, true)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		p.add_child(l)
+		tappable(p, set_cfg.bind(key, o[1]))
+		h.add_child(p)
+		items.append({"p": p, "l": l, "v": o[1]})
+	cfg_ui[key] = items
+	return h
+
+func set_cfg(key: String, v) -> void:
+	S["cfg"][key] = v
+	apply_cfg()
+	update_ui()
+
+func opt_block(title: String, sub: String, key: String, opts: Array) -> Control:
+	var v := vbox(5)
+	v.add_child(lbl(title, 16, true))
+	if sub != "":
+		var s2 := lbl(sub, 12, false, MUT, true)
+		s2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(s2)
+	v.add_child(chips_row(key, opts))
+	return v
+
+func action_chip(text: String, cb: Callable) -> Control:
+	var p := box(PAPER, INK, 2, 10)
+	var l := lbl(text, 15, true)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	tappable(p, cb)
+	p.set_meta("l", l)
+	return p
+
+func reset_game() -> void:
+	if not reset_armed:
+		reset_armed = true
+		(reset_chip.get_meta("l") as Label).text = "Точно сбросить? Нажмите ещё раз"
+		get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			reset_armed = false
+			(reset_chip.get_meta("l") as Label).text = "Сбросить прогресс")
+		return
+	var cfg: Dictionary = S["cfg"].duplicate()
+	S = new_state()
+	S["cfg"] = cfg
+	stalled.clear()
+	reset_armed = false
+	(reset_chip.get_meta("l") as Label).text = "Сбросить прогресс"
+	save_game()
+	refresh_all()
+	toast("Прогресс сброшен")
+
+func build_settings() -> Control:
+	var v := vbox(12)
+	var head := hbox(6)
+	var t := lbl("Настройки", 24, true)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	var back := box(PAPER, INK, 2, 6)
+	back.add_child(lbl("Назад", 14, true))
+	tappable(back, show_page.bind(0))
+	head.add_child(back)
+	v.add_child(head)
+	v.add_child(rule())
+	v.add_child(section("Графика"))
+	v.add_child(opt_block("Масштаб интерфейса", "Крупнее — удобнее на маленьких экранах.", "scale", [["85%", 0.85], ["100%", 1.0], ["115%", 1.15]]))
+	v.add_child(opt_block("Частота кадров", "30 кадров экономят батарею — игре больше не нужно.", "fps", [["30", 30], ["60", 60]]))
+	v.add_child(section("Сообщения"))
+	v.add_child(opt_block("Всплывающие сообщения", "Уровни, победы и поражения в походах.", "toasts", [["Вкл", true], ["Выкл", false]]))
+	v.add_child(opt_block("Отчёт после отсутствия", "Что накопилось, пока вас не было.", "report", [["Вкл", true], ["Выкл", false]]))
+	v.add_child(section("Данные"))
+	v.add_child(action_chip("Сохранить сейчас", func() -> void:
+		save_game()
+		toast("Сохранено")))
+	reset_chip = action_chip("Сбросить прогресс", reset_game)
+	v.add_child(reset_chip)
+	var info := lbl("Medieval Idle 1.2 · Godot 4.4\nГрафика сжата под экраны HD+ (720×1600): игра легче и быстрее грузится. Прогресс сохраняется сам каждые 5 секунд.", 12, false, MUT, true)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(info)
 	return scroll_page(v)
 
 # ---------- Нижнее меню, всплывашка, заставка
@@ -1042,6 +1651,9 @@ func show_page(i: int) -> void:
 	cur_page = i
 	for k in pages.size():
 		(pages[k] as Control).visible = k == i
+	var pg := pages[i] as Control
+	pg.modulate.a = 0.0
+	create_tween().tween_property(pg, "modulate:a", 1.0, 0.18)
 	for k in nav_items.size():
 		var on := k == i
 		var it: Dictionary = nav_items[k]
@@ -1066,15 +1678,6 @@ func build_toast() -> void:
 	toast_box.add_child(toast_lbl)
 	toast_box.modulate.a = 0.0
 	add_child(toast_box)
-
-func toast(t: String) -> void:
-	toast_lbl.text = t
-	toast_box.modulate.a = 1.0
-	if toast_tw:
-		toast_tw.kill()
-	toast_tw = create_tween()
-	toast_tw.tween_interval(2.6)
-	toast_tw.tween_property(toast_box, "modulate:a", 0.0, 0.5)
 
 func build_splash() -> void:
 	splash = Control.new()
@@ -1122,6 +1725,10 @@ func _process(_dt: float) -> void:
 	if ui_t >= 0.2:
 		ui_t = 0.0
 		resolve_marches()
+		ach_t += 0.2
+		if ach_t >= 1.0:
+			ach_t = 0.0
+			check_ach()
 		update_ui()
 	if save_t >= 5.0:
 		save_t = 0.0
@@ -1131,21 +1738,8 @@ func refresh_all() -> void:
 	update_ui()
 	refresh_map()
 
-func skill_line(id: String, speed: float) -> String:
-	var d: Dictionary = SKILLS[id]
-	var bits: Array = ["%s опыта/с" % ("%.1f" % (xp_mult() * speed)).replace(".", ",")]
-	if d.has("out"):
-		for k in d["out"]:
-			bits.append("%s %s" % [fmt_rate(float(d["out"][k]) * float(S["lv"][id]) * out_mult() * speed), RES_GEN[k]])
-	if d.has("cons"):
-		for k in d["cons"]:
-			bits.append("%s %s" % [fmt_rate(-float(d["cons"][k]) * speed), RES_GEN[k]])
-	var t := ", ".join(bits)
-	if stalled.has(id):
-		t = "не хватает ресурсов — занятие замедлено"
-	return t
-
 func update_ui() -> void:
+	refresh_sub()
 	var r := net_rates()
 	for k in RES:
 		(res_lbl[k] as Label).text = fmt(S["res"][k])
@@ -1194,25 +1788,31 @@ func update_ui() -> void:
 		var is_s: bool = link_open() and S["second"] == id and not is_a
 		var on := is_a
 		(su["lbls"][1] as Label).text = "ур. %d" % S["lv"][id]
+		(su["lbls"][2] as Label).text = skill_effect(id)
 		(su["bar"] as Control).set_value(float(S["xp"].get(id, 0.0)) / xp_need(id))
 		(su["bar"] as Control).set_alt(on)
 		(su["panel"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if on else PAPER, INK, 3 if is_s else 2, 6))
 		(su["lbls"][0] as Label).add_theme_color_override("font_color", PAPER if on else INK)
 		(su["lbls"][1] as Label).add_theme_color_override("font_color", PAPER if on else INK)
 		(su["lbls"][2] as Label).add_theme_color_override("font_color", PAPER if on else MUT)
-		(su["chip_l"] as Label).text = "Идёт" if is_a else ("Связь" if is_s else "Начать")
+		(su["chip_l"] as Label).text = "Идёт" if is_a else ("Связь" if is_s else ("Фон" if SKILLS[id]["kind"] == "res" else "Начать"))
 		(su["chip_l"] as Label).add_theme_color_override("font_color", PAPER if on else INK)
 		(su["chip"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if on else PAPER, PAPER if on else INK, 2, 6))
 		(su["link"] as Control).visible = link_open() and not is_a
 		(su["link_l"] as Label).text = "снять" if is_s else "связь"
 	for m in market_ui:
 		var ok2: bool = S["res"][m["give"]] >= m["n"]
-		var gm: float = 1.0 + 0.02 * float(S["lv"]["trade"]) if m["get"] == "gold" else 1.0
+		var gm: float = sale_mult() if m["get"] == "gold" else 1.0
 		(m["lbls"][1] as Label).text = "получите %s %s" % [fmt(m["gn"] * gm), RES_GEN[m["get"]]]
 		(m["panel"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if ok2 else PAPER, INK, 2, 8))
 		(m["icons"][0] as TextureRect).texture = tex(RES_ICON[m["give"]] + ("_inv" if ok2 else ""))
 		(m["icons"][1] as TextureRect).texture = tex(RES_ICON[m["get"]] + ("_inv" if ok2 else ""))
 		(m["lbls"][0] as Label).add_theme_color_override("font_color", PAPER if ok2 else INK)
 		(m["lbls"][1] as Label).add_theme_color_override("font_color", PAPER if ok2 else MUT)
+	for key in cfg_ui:
+		for it in cfg_ui[key]:
+			var on2: bool = S["cfg"][key] == it["v"]
+			(it["p"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if on2 else PAPER, INK, 2, 7))
+			(it["l"] as Label).add_theme_color_override("font_color", PAPER if on2 else INK)
 	if cur_page == 2:
 		refresh_map()
