@@ -15,20 +15,25 @@ const RES_SHORT := {"gold": "зол.", "grain": "зерн.", "iron": "жел.", 
 const RES_ICON := {"gold": "coins", "grain": "wheat", "iron": "iron", "rune": "rune"}
 
 const SKILLS := {
-	"knight": {"n": "Рыцарство", "ic": "helmet", "cost": {"gold": 40, "iron": 4}, "gr": 1.16, "d": "Рыцарство: +10 к силе отряда за уровень."},
-	"archery": {"n": "Стрельба", "ic": "bow", "cost": {"gold": 70, "grain": 30}, "gr": 1.17, "d": "Стрельба: +7 к силе отряда за уровень."},
-	"siege": {"n": "Осадное дело", "ic": "trebuchet", "cost": {"gold": 180, "iron": 40}, "gr": 1.19, "d": "Осадное дело: +16 к силе отряда за уровень."},
-	"forge": {"n": "Ковка", "ic": "anvil", "cost": {"gold": 60}, "gr": 1.15, "d": "Ковка: +0,5 железа в секунду за уровень."},
-	"farm": {"n": "Земледелие", "ic": "plow", "cost": {"gold": 30}, "gr": 1.14, "d": "Земледелие: +1 зерно в секунду за уровень."},
-	"trade": {"n": "Торговля", "ic": "scales", "cost": {"gold": 50, "grain": 20}, "gr": 1.15, "d": "Торговля: +1,5 золота в секунду за уровень и лучшие цены на рынке."},
-	"alch": {"n": "Алхимия", "ic": "flask", "cost": {"gold": 220, "iron": 30}, "gr": 1.2, "d": "Алхимия: +0,05 руны в секунду за уровень."},
-	"diplo": {"n": "Дипломатия", "ic": "scroll", "cost": {"gold": 300, "rune": 2}, "gr": 1.3, "d": "Дипломатия: походы на 3% быстрее за уровень (до 60%)."},
-	"heraldry": {"n": "Геральдика", "ic": "lion", "cost": {"gold": 400, "rune": 3}, "gr": 1.32, "d": "Геральдика: +4% ко всему доходу за уровень."},
-	"chron": {"n": "Хроники", "ic": "book", "cost": {"gold": 250, "grain": 120}, "gr": 1.28, "d": "Хроники: вас можно не ждать на 30 минут дольше (базово 4 часа)."},
+	"knight": {"n": "Рыцарство", "ic": "helmet", "kind": "war", "diff": 1.0, "str": 10.0, "cons": {"grain": 0.3}, "e": "Сила отряда +10 за ур. · зерно −0,3/с", "d": "Рыцарство: тренировка воинов. Каждый уровень даёт +10 к силе отряда. Пока идёт обучение, расходуется зерно."},
+	"archery": {"n": "Стрельба", "ic": "bow", "kind": "war", "diff": 1.1, "str": 7.0, "cons": {"grain": 0.4}, "e": "Сила отряда +7 за ур. · зерно −0,4/с", "d": "Стрельба: +7 к силе отряда за уровень. Расходует зерно."},
+	"siege": {"n": "Осадное дело", "ic": "trebuchet", "kind": "war", "diff": 1.4, "str": 16.0, "cons": {"grain": 0.6, "iron": 0.1}, "e": "Сила отряда +16 за ур. · зерно −0,6/с, железо −0,1/с", "d": "Осадное дело: +16 к силе отряда за уровень. Расходует зерно и железо."},
+	"forge": {"n": "Ковка", "ic": "anvil", "kind": "res", "diff": 1.0, "out": {"iron": 0.5}, "e": "Железо +0,5/с за ур.", "d": "Ковка: пока вы куёте, добывается железо — по 0,5 в секунду за уровень."},
+	"farm": {"n": "Земледелие", "ic": "plow", "kind": "res", "diff": 1.0, "out": {"grain": 1.0}, "e": "Зерно +1/с за ур.", "d": "Земледелие: по 1 зерну в секунду за уровень. Зерно нужно для обучения и походов."},
+	"trade": {"n": "Торговля", "ic": "scales", "kind": "res", "diff": 1.0, "out": {"gold": 1.5}, "e": "Золото +1,5/с за ур. · цены на рынке лучше", "d": "Торговля: по 1,5 золота в секунду за уровень и +2% к цене продажи на рынке."},
+	"alch": {"n": "Алхимия", "ic": "flask", "kind": "res", "diff": 1.6, "out": {"rune": 0.05}, "cons": {"iron": 0.2}, "e": "Руны +0,05/с за ур. · железо −0,2/с", "d": "Алхимия: превращает железо в руны."},
+	"diplo": {"n": "Дипломатия", "ic": "scroll", "kind": "court", "diff": 3.0, "e": "Походы быстрее на 3% за ур. · с 5 ур. — связь умений", "d": "Дипломатия: походы короче на 3% за уровень (до 60%). С 5 уровня открывается связь: второе умение идёт параллельно на половинной скорости."},
+	"heraldry": {"n": "Геральдика", "ic": "lion", "kind": "court", "diff": 3.0, "e": "+4% ко всей добыче за ур.", "d": "Геральдика: +4% ко всей добыче и доходу за уровень."},
+	"chron": {"n": "Хроники", "ic": "book", "kind": "court", "diff": 3.0, "e": "Офлайн-прогресс +30 мин за ур.", "d": "Хроники: умения идут и без вас дольше — +30 минут за уровень (базово 4 часа)."},
 }
 const WAR := ["knight", "archery", "siege"]
 const REAR := ["forge", "farm", "trade", "alch"]
 const COURT := ["diplo", "heraldry", "chron"]
+const BLD := {
+	"acad": {"n": "Академия", "ic": "book", "cost": {"gold": 150}, "gr": 1.7, "e": "Обучение быстрее на 8% за ур."},
+	"work": {"n": "Мастерские", "ic": "anvil", "cost": {"gold": 120, "iron": 20}, "gr": 1.65, "e": "Добыча умений больше на 8% за ур."},
+	"barr": {"n": "Казармы", "ic": "banner", "cost": {"gold": 200, "iron": 30}, "gr": 1.7, "e": "Сила отряда больше на 8% за ур."},
+}
 
 const GRID := ["ffpmm", "fppsm", "wphse", "wwpee", "wfpse"]
 const HOME := Vector2i(4, 2)
@@ -69,6 +74,14 @@ var up_rows: Array = []
 var glory_lbl: Label
 var skill_ui := {}
 var skill_info: Label
+var craft_hdr: Label
+var act_card: PanelContainer
+var act_icon: TextureRect
+var act_name: Label
+var act_bar: Control
+var act_info: Label
+var bld_ui := {}
+var stalled := {}
 var market_ui: Array = []
 var map_box: Control
 var hex_nodes := {}
@@ -207,9 +220,10 @@ func fmt(n: float) -> String:
 	return out
 
 func fmt_rate(r: float) -> String:
-	if r < 0.1:
-		return "+%s/с" % ("%.2f" % r).replace(".", ",")
-	return "+%s/с" % ("%.1f" % r).replace(".", ",")
+	var sign := "+" if r >= 0.0 else "−"
+	var a := absf(r)
+	var t := ("%.2f" % a) if a < 0.1 else ("%.1f" % a)
+	return "%s%s/с" % [sign, t.replace(".", ",")]
 
 func fmt_time(sec: float) -> String:
 	var s := int(ceil(sec))
@@ -218,18 +232,6 @@ func fmt_time(sec: float) -> String:
 	return "%d:%02d" % [s / 60, s % 60]
 
 # ===================================================================== игровая логика
-func new_state() -> Dictionary:
-	return {
-		"res": {"gold": 120.0, "grain": 40.0, "iron": 0.0, "rune": 0.0},
-		"lv": {"knight": 1, "archery": 0, "siege": 0, "forge": 0, "farm": 1, "trade": 1, "alch": 0, "diplo": 0, "heraldry": 0, "chron": 0},
-		"owned": ["%d,%d" % [HOME.x, HOME.y]],
-		"marches": [],
-		"glory": 0.0,
-		"pending": {"gold": 0.0, "grain": 0.0, "iron": 0.0, "rune": 0.0},
-		"pending_secs": 0.0,
-		"last": Time.get_unix_time_from_system(),
-	}
-
 func key_of(c: Vector2i) -> String:
 	return "%d,%d" % [c.x, c.y]
 
@@ -255,10 +257,6 @@ func tile_enemy(c: Vector2i) -> float:
 		m = 1.4
 	return 8.0 * pow(float(tile_level(c)), 1.7) * m
 
-func strength() -> float:
-	var lv: Dictionary = S["lv"]
-	return 5.0 + lv["knight"] * 10.0 + lv["archery"] * 7.0 + lv["siege"] * 16.0
-
 func win_chance(c: Vector2i) -> float:
 	return clampf(strength() / tile_enemy(c) * 0.5, 0.05, 0.97)
 
@@ -277,27 +275,6 @@ func tile_income(c: Vector2i) -> Dictionary:
 		out[k] = float(inc[k]) * float(tile_level(c))
 	return out
 
-func rates() -> Dictionary:
-	var lv: Dictionary = S["lv"]
-	var r := {"gold": lv["trade"] * 1.5, "grain": lv["farm"] * 1.0, "iron": lv["forge"] * 0.5, "rune": lv["alch"] * 0.05}
-	for k in S["owned"]:
-		var p: PackedStringArray = (k as String).split(",")
-		var ti := tile_income(Vector2i(int(p[0]), int(p[1])))
-		for rk in ti:
-			r[rk] += ti[rk]
-	var mult := 1.0 + 0.04 * float(lv["heraldry"])
-	for k in r:
-		r[k] *= mult
-	return r
-
-func skill_cost(id: String) -> Dictionary:
-	var d: Dictionary = SKILLS[id]
-	var lv: int = S["lv"][id]
-	var out := {}
-	for k in d["cost"]:
-		out[k] = ceil(float(d["cost"][k]) * pow(float(d["gr"]), float(lv)))
-	return out
-
 func can_pay(cost: Dictionary) -> bool:
 	for k in cost:
 		if S["res"][k] < cost[k]:
@@ -307,12 +284,6 @@ func can_pay(cost: Dictionary) -> bool:
 func pay(cost: Dictionary) -> void:
 	for k in cost:
 		S["res"][k] -= cost[k]
-
-func progress_for(cost: Dictionary) -> float:
-	var p := 1.0
-	for k in cost:
-		p = minf(p, float(S["res"][k]) / float(cost[k]))
-	return p
 
 func cost_text(cost: Dictionary) -> String:
 	var parts: Array = []
@@ -326,33 +297,6 @@ func rank_name() -> String:
 		if S["glory"] >= r[0]:
 			n = r[1]
 	return n
-
-func buy_skill(id: String) -> void:
-	var cost := skill_cost(id)
-	skill_info.text = SKILLS[id]["d"]
-	if can_pay(cost):
-		pay(cost)
-		S["lv"][id] += 1
-		refresh_all()
-	else:
-		toast("Не хватает ресурсов")
-
-func offline_calc(dt: float) -> void:
-	var cap := 4.0 * 3600.0 + 1800.0 * float(S["lv"]["chron"])
-	var secs := minf(dt, cap)
-	if secs < 30.0:
-		return
-	var r := rates()
-	for k in RES:
-		S["pending"][k] += r[k] * secs
-	S["pending_secs"] += secs
-
-func claim_pending() -> void:
-	for k in RES:
-		S["res"][k] += S["pending"][k]
-		S["pending"][k] = 0.0
-	S["pending_secs"] = 0.0
-	refresh_all()
 
 func send_march() -> void:
 	var c := sel
@@ -402,6 +346,164 @@ func resolve_marches() -> void:
 	if changed:
 		refresh_all()
 
+
+func new_state() -> Dictionary:
+	return {
+		"res": {"gold": 100.0, "grain": 120.0, "iron": 0.0, "rune": 0.0},
+		"lv": {"knight": 1, "archery": 1, "siege": 1, "forge": 1, "farm": 1, "trade": 1, "alch": 1, "diplo": 0, "heraldry": 0, "chron": 0},
+		"xp": {},
+		"bld": {"acad": 0, "work": 0, "barr": 0},
+		"active": "trade",
+		"second": "",
+		"owned": ["%d,%d" % [HOME.x, HOME.y]],
+		"marches": [],
+		"glory": 0.0,
+		"report": "",
+		"last": Time.get_unix_time_from_system(),
+	}
+
+func xp_need(id: String) -> float:
+	return 20.0 * float(SKILLS[id]["diff"]) * pow(1.32, float(S["lv"][id]))
+
+func xp_mult() -> float:
+	return 1.0 + 0.08 * float(S["bld"]["acad"])
+
+func out_mult() -> float:
+	return (1.0 + 0.04 * float(S["lv"]["heraldry"])) * (1.0 + 0.08 * float(S["bld"]["work"]))
+
+func link_open() -> bool:
+	return int(S["lv"]["diplo"]) >= 5
+
+func slots() -> Array:
+	var out: Array = []
+	if S["active"] != "":
+		out.append([S["active"], 1.0])
+	if link_open() and S["second"] != "" and S["second"] != S["active"]:
+		out.append([S["second"], 0.5])
+	return out
+
+func strength() -> float:
+	var lv: Dictionary = S["lv"]
+	var base := 5.0
+	for id in WAR:
+		base += float(lv[id]) * float(SKILLS[id]["str"])
+	return base * (1.0 + 0.08 * float(S["bld"]["barr"]))
+
+func passive_rates() -> Dictionary:
+	var r := {"gold": 0.0, "grain": 0.0, "iron": 0.0, "rune": 0.0}
+	for k in S["owned"]:
+		var p: PackedStringArray = (k as String).split(",")
+		var ti := tile_income(Vector2i(int(p[0]), int(p[1])))
+		for rk in ti:
+			r[rk] += ti[rk]
+	var mult := 1.0 + 0.04 * float(S["lv"]["heraldry"])
+	for k in r:
+		r[k] *= mult
+	return r
+
+func net_rates() -> Dictionary:
+	var r := passive_rates()
+	for sl in slots():
+		var id: String = sl[0]
+		if stalled.has(id):
+			continue
+		var d: Dictionary = SKILLS[id]
+		var sp: float = sl[1]
+		if d.has("out"):
+			for k in d["out"]:
+				r[k] += float(d["out"][k]) * float(S["lv"][id]) * out_mult() * sp
+		if d.has("cons"):
+			for k in d["cons"]:
+				r[k] -= float(d["cons"][k]) * sp
+	return r
+
+func advance(dt: float, announce: bool) -> void:
+	var pr := passive_rates()
+	for k in RES:
+		S["res"][k] += pr[k] * dt
+	stalled.clear()
+	for sl in slots():
+		var id: String = sl[0]
+		var d: Dictionary = SKILLS[id]
+		var eff: float = dt * float(sl[1])
+		if d.has("cons"):
+			for k in d["cons"]:
+				eff = minf(eff, float(S["res"][k]) / float(d["cons"][k]))
+			if eff < dt * float(sl[1]) - 0.0001:
+				stalled[id] = true
+			for k in d["cons"]:
+				S["res"][k] = maxf(0.0, float(S["res"][k]) - float(d["cons"][k]) * eff)
+		if eff <= 0.0:
+			continue
+		if d.has("out"):
+			for k in d["out"]:
+				S["res"][k] += float(d["out"][k]) * float(S["lv"][id]) * out_mult() * eff
+		S["xp"][id] = float(S["xp"].get(id, 0.0)) + eff * xp_mult()
+		while S["xp"][id] >= xp_need(id):
+			S["xp"][id] -= xp_need(id)
+			S["lv"][id] += 1
+			if announce:
+				toast("%s: уровень %d" % [d["n"], S["lv"][id]])
+
+func offline_sim(dt: float) -> void:
+	var cap := 4.0 * 3600.0 + 1800.0 * float(S["lv"]["chron"])
+	var secs := minf(dt, cap)
+	if secs < 30.0:
+		return
+	var before_res: Dictionary = S["res"].duplicate()
+	var before_lv: Dictionary = S["lv"].duplicate()
+	var t := 0.0
+	while t < secs:
+		var step := minf(2.0, secs - t)
+		advance(step, false)
+		t += step
+	var parts: Array = []
+	for k in RES:
+		var diff: float = float(S["res"][k]) - float(before_res[k])
+		if absf(diff) >= 1.0:
+			parts.append("%s%s %s" % ["+" if diff > 0 else "−", fmt(absf(diff)), RES_GEN[k]])
+	var lvs: Array = []
+	for id in SKILLS:
+		if S["lv"][id] > before_lv[id]:
+			lvs.append("%s %d→%d" % [SKILLS[id]["n"], before_lv[id], S["lv"][id]])
+	var txt := "Пока вас не было %s: %s" % [fmt_time(secs), ", ".join(parts.slice(0, 3))]
+	if lvs.size() > 0:
+		txt += ". Уровни: " + ", ".join(lvs.slice(0, 3))
+	S["report"] = txt
+
+func bld_cost(id: String) -> Dictionary:
+	var d: Dictionary = BLD[id]
+	var out := {}
+	for k in d["cost"]:
+		out[k] = ceil(float(d["cost"][k]) * pow(float(d["gr"]), float(S["bld"][id])))
+	return out
+
+func buy_bld(id: String) -> void:
+	var cost := bld_cost(id)
+	if can_pay(cost):
+		pay(cost)
+		S["bld"][id] += 1
+		refresh_all()
+	else:
+		toast("Не хватает ресурсов")
+
+func pick_skill(id: String) -> void:
+	skill_info.text = SKILLS[id]["d"]
+	if S["active"] == id:
+		S["active"] = ""
+	else:
+		if S["second"] == id:
+			S["second"] = ""
+		S["active"] = id
+	refresh_all()
+
+func link_skill(id: String) -> void:
+	if S["second"] == id:
+		S["second"] = ""
+	elif S["active"] != id:
+		S["second"] = id
+	refresh_all()
+
 # ===================================================================== сохранение
 func save_game() -> void:
 	S["last"] = Time.get_unix_time_from_system()
@@ -424,7 +526,7 @@ func load_game() -> void:
 					else:
 						base[k] = data[k]
 			S = base
-			offline_calc(Time.get_unix_time_from_system() - float(S["last"]))
+			offline_sim(Time.get_unix_time_from_system() - float(S["last"]))
 	last_tick = Time.get_unix_time_from_system()
 
 func _notification(what: int) -> void:
@@ -469,6 +571,18 @@ func _ready() -> void:
 	show_page(0)
 	refresh_all()
 	for a in OS.get_cmdline_user_args():
+		if a == "--demo":
+			S["lv"].merge({"trade": 4, "forge": 3, "farm": 2, "knight": 3, "archery": 2, "diplo": 5, "alch": 2}, true)
+			S["xp"] = {"forge": 14.0, "farm": 20.0, "trade": 30.0, "knight": 25.0, "diplo": 22.0}
+			S["res"] = {"gold": 340.0, "grain": 85.0, "iron": 22.0, "rune": 3.0}
+			S["bld"]["acad"] = 1
+			S["owned"].append("3,2")
+			S["owned"].append("3,1")
+			S["active"] = "forge"
+			S["second"] = "farm"
+			S["glory"] = 70.0
+			S["report"] = "Пока вас не было 3 ч 12 мин: +5 480 золота, +2 140 зерна, +380 железа. Уровни: Ковка 2→3, Торговля 3→4"
+			refresh_all()
 		if a.begins_with("--page="):
 			splash.visible = false
 			show_page(int(a.substr(7)))
@@ -513,6 +627,8 @@ func page_title(t: String, right := "") -> Control:
 		h.add_child(r)
 		if t == "Поход":
 			squads_lbl = r
+		elif t == "Ремёсла и умения":
+			craft_hdr = r
 	v.add_child(h)
 	v.add_child(rule())
 	return v
@@ -539,8 +655,7 @@ func build_castle() -> Control:
 		var row := hbox(5)
 		row.add_child(img(RES_ICON[k], 26))
 		row.add_child(lbl(RES_NAME[k], 15))
-		var d := DotsS.new()
-		row.add_child(d)
+		row.add_child(DotsS.new())
 		var val := lbl("0", 15, true)
 		res_lbl[k] = val
 		row.add_child(val)
@@ -552,44 +667,70 @@ func build_castle() -> Control:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(cell)
 	v.add_child(g)
-	castle_tap = box(PAPER, INK, 3, 4)
-	var ci := img("castle", 300, 135)
-	castle_tap.add_child(ci)
-	tappable(castle_tap, tap_castle)
-	v.add_child(castle_tap)
+	var pic := box(PAPER, INK, 3, 4)
+	pic.add_child(img("castle", 300, 120))
+	v.add_child(pic)
 	notice_box = box(INK, INK, 0, 10)
 	var nh := hbox(10)
-	notice_lbl = lbl("", 15, false, PAPER)
+	notice_lbl = lbl("", 14, false, PAPER)
 	notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nh.add_child(notice_lbl)
-	var claim := box(INK, PAPER, 2, 8)
-	claim.add_child(lbl("Забрать", 15, true, PAPER))
-	tappable(claim, claim_pending)
-	nh.add_child(claim)
+	var ok := box(INK, PAPER, 2, 8)
+	ok.add_child(lbl("Понятно", 14, true, PAPER))
+	tappable(ok, func() -> void:
+		S["report"] = ""
+		update_ui())
+	nh.add_child(ok)
 	notice_box.add_child(nh)
 	v.add_child(notice_box)
-	for id in ["forge", "knight", "trade"]:
-		var row := hbox(10)
-		row.add_child(icon_tile(SKILLS[id]["ic"], 48))
-		var col := vbox(2)
+	v.add_child(section("Занятие"))
+	act_card = box(INK, INK, 2, 8)
+	var ah := hbox(10)
+	var tile := box(PAPER, PAPER, 2, 4)
+	tile.custom_minimum_size = Vector2(50, 50)
+	tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	act_icon = img("anvil", 36)
+	tile.add_child(act_icon)
+	ah.add_child(tile)
+	var ac := vbox(3)
+	ac.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	act_name = lbl("", 16, true, PAPER)
+	ac.add_child(act_name)
+	act_bar = HBarS.new()
+	act_bar.set_alt(true)
+	ac.add_child(act_bar)
+	act_info = lbl("", 13, false, PAPER, true)
+	act_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ac.add_child(act_info)
+	ah.add_child(ac)
+	act_card.add_child(ah)
+	tappable(act_card, show_page.bind(1))
+	v.add_child(act_card)
+	v.add_child(section("Постройки"))
+	for id in BLD:
+		var d: Dictionary = BLD[id]
+		var p := box(PAPER, INK, 2, 7)
+		var h := hbox(10)
+		p.add_child(h)
+		h.add_child(icon_tile(d["ic"], 44))
+		var col := vbox(1)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var top := hbox(4)
 		var n := lbl("", 15, true)
-		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var inf := lbl("", 13, false, MUT, true)
-		top.add_child(n)
-		top.add_child(inf)
-		col.add_child(top)
-		var bar = HBarS.new()
-		col.add_child(bar)
-		row.add_child(col)
-		var wrap := PanelContainer.new()
-		wrap.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		wrap.add_child(row)
-		tappable(wrap, show_page.bind(1))
-		up_rows.append({"id": id, "name": n, "info": inf, "bar": bar})
-		v.add_child(wrap)
+		var e := lbl(d["e"], 12, false, MUT, true)
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(n)
+		col.add_child(e)
+		h.add_child(col)
+		var cost := box(PAPER, INK, 2, 6)
+		cost.custom_minimum_size = Vector2(76, 0)
+		var cl := lbl("", 12, true)
+		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cost.add_child(cl)
+		h.add_child(cost)
+		tappable(p, buy_bld.bind(id))
+		bld_ui[id] = {"panel": p, "name": n, "e": e, "cost": cl, "cost_box": cost}
+		v.add_child(p)
 	var foot := hbox(10)
 	foot.add_child(img("banner", 30))
 	glory_lbl = lbl("", 15)
@@ -597,30 +738,14 @@ func build_castle() -> Control:
 	v.add_child(foot)
 	return scroll_page(v)
 
-func tap_castle() -> void:
-	var r := rates()
-	var gain: float = 1.0 + r["gold"] * 2.0
-	S["res"]["gold"] += gain
-	var f := lbl("+%s" % fmt(gain), 20, true, RED)
-	f.add_theme_color_override("font_outline_color", PAPER)
-	f.add_theme_constant_override("outline_size", 6)
-	castle_tap.add_child(f)
-	f.position = castle_tap.get_local_mouse_position() - Vector2(18, 20)
-	f.top_level = false
-	var tw := create_tween()
-	tw.tween_property(f, "position:y", f.position.y - 40.0, 0.7)
-	tw.parallel().tween_property(f, "modulate:a", 0.0, 0.7)
-	tw.tween_callback(f.queue_free)
-
 # ---------- Ремёсла
 func skill_row(id: String) -> Control:
 	var d: Dictionary = SKILLS[id]
-	var p := box(PAPER, INK, 2, 7)
-	var h := hbox(10)
+	var p := box(PAPER, INK, 2, 6)
+	var h := hbox(8)
 	p.add_child(h)
-	var ti := icon_tile(d["ic"], 46)
-	h.add_child(ti)
-	var col := vbox(4)
+	h.add_child(icon_tile(d["ic"], 46))
+	var col := vbox(2)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var top := hbox(4)
 	var n := lbl(d["n"], 15, true)
@@ -632,62 +757,44 @@ func skill_row(id: String) -> Control:
 	var bar = HBarS.new()
 	bar.custom_minimum_size = Vector2(0, 12)
 	col.add_child(bar)
+	var e := lbl(d["e"], 11, false, MUT, true)
+	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(e)
 	h.add_child(col)
-	var cost := box(PAPER, INK, 2, 6)
-	cost.custom_minimum_size = Vector2(76, 0)
-	var cl := lbl("", 12, true)
+	var right := vbox(4)
+	var chip := box(PAPER, INK, 2, 6)
+	chip.custom_minimum_size = Vector2(62, 0)
+	var cl := lbl("", 13, true)
 	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cost.add_child(cl)
-	h.add_child(cost)
-	tappable(p, buy_skill.bind(id))
-	skill_ui[id] = {"panel": p, "kind": "row", "lbls": [n, lv], "bar": bar, "cost": cl, "cost_box": cost, "icon": null}
-	return p
-
-func skill_tile(id: String) -> Control:
-	var d: Dictionary = SKILLS[id]
-	var p := box(PAPER, INK, 2, 4)
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := vbox(1)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ic := img(d["ic"], 46)
-	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(ic)
-	var n := lbl(d["n"], 13, true)
-	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(n)
-	var lv := lbl("", 12, false, MUT, true)
-	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(lv)
-	var cl := lbl("", 11, true)
-	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(cl)
-	p.add_child(v)
-	tappable(p, buy_skill.bind(id))
-	skill_ui[id] = {"panel": p, "kind": "tile", "lbls": [n, lv, cl], "cost": cl, "icon": ic}
+	chip.add_child(cl)
+	right.add_child(chip)
+	var lk := box(PAPER, INK, 1, 3)
+	var ll := lbl("связь", 11, false)
+	ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lk.add_child(ll)
+	tappable(lk, link_skill.bind(id))
+	right.add_child(lk)
+	h.add_child(right)
+	tappable(p, pick_skill.bind(id))
+	skill_ui[id] = {"panel": p, "lbls": [n, lv, e], "bar": bar, "chip": chip, "chip_l": cl, "link": lk, "link_l": ll}
 	return p
 
 func build_craft() -> Control:
-	var v := vbox(10)
-	v.add_child(page_title("Ремёсла и умения", ""))
+	var v := vbox(8)
+	v.add_child(page_title("Ремёсла и умения", " "))
+	var hint := lbl("Выберите занятие: оно растёт и приносит добычу, даже когда вы не в игре.", 13, false, MUT, true)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hint)
 	v.add_child(section("Воинское дело"))
 	for id in WAR:
 		v.add_child(skill_row(id))
 	v.add_child(section("Тыл"))
-	var g := GridContainer.new()
-	g.columns = 4
-	g.add_theme_constant_override("h_separation", 6)
-	g.add_theme_constant_override("v_separation", 6)
 	for id in REAR:
-		g.add_child(skill_tile(id))
-	v.add_child(g)
+		v.add_child(skill_row(id))
 	v.add_child(section("Двор"))
-	var g2 := GridContainer.new()
-	g2.columns = 3
-	g2.add_theme_constant_override("h_separation", 6)
 	for id in COURT:
-		g2.add_child(skill_tile(id))
-	v.add_child(g2)
-	skill_info = lbl("Нажмите на умение, чтобы улучшить его.", 14, false, MUT, true)
+		v.add_child(skill_row(id))
+	skill_info = lbl("Нажмите на умение, чтобы начать заниматься им. Ещё раз — остановить.", 14, false, MUT, true)
 	skill_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(skill_info)
 	return scroll_page(v)
@@ -1007,11 +1114,9 @@ func _process(_dt: float) -> void:
 	var dt := now - last_tick
 	last_tick = now
 	if dt > 3.0:
-		offline_calc(dt)
+		offline_sim(dt)
 	elif dt > 0.0:
-		var r := rates()
-		for k in RES:
-			S["res"][k] += r[k] * dt
+		advance(dt, true)
 	save_t += dt
 	ui_t += dt
 	if ui_t >= 0.2:
@@ -1026,58 +1131,80 @@ func refresh_all() -> void:
 	update_ui()
 	refresh_map()
 
+func skill_line(id: String, speed: float) -> String:
+	var d: Dictionary = SKILLS[id]
+	var bits: Array = ["%s опыта/с" % ("%.1f" % (xp_mult() * speed)).replace(".", ",")]
+	if d.has("out"):
+		for k in d["out"]:
+			bits.append("%s %s" % [fmt_rate(float(d["out"][k]) * float(S["lv"][id]) * out_mult() * speed), RES_GEN[k]])
+	if d.has("cons"):
+		for k in d["cons"]:
+			bits.append("%s %s" % [fmt_rate(-float(d["cons"][k]) * speed), RES_GEN[k]])
+	var t := ", ".join(bits)
+	if stalled.has(id):
+		t = "не хватает ресурсов — занятие замедлено"
+	return t
+
 func update_ui() -> void:
-	var r := rates()
+	var r := net_rates()
 	for k in RES:
 		(res_lbl[k] as Label).text = fmt(S["res"][k])
 		(rate_lbl[k] as Label).text = fmt_rate(r[k])
 	for l in rank_lbls:
 		(l as Label).text = "Ранг: " + rank_name()
 	glory_lbl.text = "Знамя Эльдрона · слава %s" % fmt(S["glory"])
-	var pend_gold: float = S["pending"]["gold"]
-	notice_box.visible = float(S["pending_secs"]) >= 30.0
-	if notice_box.visible:
-		var parts: Array = []
-		for k in RES:
-			if S["pending"][k] >= 1.0:
-				parts.append("+%s %s" % [fmt(S["pending"][k]), RES_GEN[k]])
-		notice_lbl.text = "Пока вас не было %s, казна пополнилась: %s" % [fmt_time(S["pending_secs"]), ", ".join(parts.slice(0, 3))]
-	for u in up_rows:
-		var id: String = u["id"]
-		var cost := skill_cost(id)
-		(u["name"] as Label).text = "%s · ур. %d" % [SKILLS[id]["n"], S["lv"][id]]
-		var need := ""
-		for k in cost:
-			if S["res"][k] < cost[k]:
-				need = "нужно: %s %s" % [fmt(cost[k]), RES_GEN[k]]
-				break
-		(u["info"] as Label).text = need if need != "" else "можно улучшить"
-		(u["bar"] as Control).set_value(progress_for(cost))
+	notice_box.visible = String(S["report"]) != ""
+	notice_lbl.text = S["report"]
+	# карточка «Занятие»
+	var sl := slots()
+	if sl.size() == 0:
+		act_icon.texture = tex("anvil")
+		act_name.text = "Ничем не занят"
+		(act_bar as Control).set_value(0.0)
+		act_info.text = "Нажмите, чтобы выбрать умение."
+	else:
+		var id: String = sl[0][0]
+		act_icon.texture = tex(SKILLS[id]["ic"])
+		act_name.text = "%s · ур. %d" % [SKILLS[id]["n"], S["lv"][id]]
+		(act_bar as Control).set_value(float(S["xp"].get(id, 0.0)) / xp_need(id))
+		var txt := skill_line(id, 1.0)
+		if sl.size() > 1:
+			var id2: String = sl[1][0]
+			txt += "\nСвязь: %s · ур. %d — %s" % [SKILLS[id2]["n"], S["lv"][id2], skill_line(id2, 0.5)]
+		act_info.text = txt
+	for id in BLD:
+		var u: Dictionary = bld_ui[id]
+		var cost := bld_cost(id)
+		var ok := can_pay(cost)
+		(u["name"] as Label).text = "%s · ур. %d" % [BLD[id]["n"], S["bld"][id]]
+		(u["cost"] as Label).text = cost_text(cost)
+		(u["panel"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if ok else PAPER, INK, 2, 7))
+		(u["name"] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
+		(u["e"] as Label).add_theme_color_override("font_color", PAPER if ok else MUT)
+		(u["cost_box"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if ok else PAPER, PAPER if ok else INK, 2, 6))
+		(u["cost"] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
+	# страница умений
+	if sl.size() > 0:
+		craft_hdr.text = "Занятие: " + SKILLS[sl[0][0]]["n"]
+	else:
+		craft_hdr.text = "Занятие: нет"
 	for id in skill_ui:
 		var su: Dictionary = skill_ui[id]
-		var cost := skill_cost(id)
-		var ok := can_pay(cost)
-		var kind: String = su["kind"]
-		var lvl: int = S["lv"][id]
-		var p: PanelContainer = su["panel"]
-		if kind == "row":
-			(su["lbls"][1] as Label).text = "ур. %d" % lvl
-			(su["cost"] as Label).text = cost_text(cost)
-			(su["bar"] as Control).set_value(progress_for(cost))
-			(su["bar"] as Control).set_alt(ok)
-			p.add_theme_stylebox_override("panel", sbox(INK if ok else PAPER, INK, 2, 7))
-			(su["lbls"][0] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
-			(su["lbls"][1] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
-			(su["cost_box"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if ok else PAPER, PAPER if ok else INK, 2, 6))
-			(su["cost"] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
-		else:
-			(su["lbls"][1] as Label).text = "ур. %d" % lvl
-			(su["cost"] as Label).text = cost_text(cost)
-			p.add_theme_stylebox_override("panel", sbox(INK if ok else PAPER, INK, 2, 4))
-			(su["icon"] as TextureRect).texture = tex(SKILLS[id]["ic"] + ("_inv" if ok else ""))
-			(su["lbls"][0] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
-			(su["lbls"][1] as Label).add_theme_color_override("font_color", PAPER if ok else MUT)
-			(su["cost"] as Label).add_theme_color_override("font_color", PAPER if ok else INK)
+		var is_a: bool = S["active"] == id
+		var is_s: bool = link_open() and S["second"] == id and not is_a
+		var on := is_a
+		(su["lbls"][1] as Label).text = "ур. %d" % S["lv"][id]
+		(su["bar"] as Control).set_value(float(S["xp"].get(id, 0.0)) / xp_need(id))
+		(su["bar"] as Control).set_alt(on)
+		(su["panel"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if on else PAPER, INK, 3 if is_s else 2, 6))
+		(su["lbls"][0] as Label).add_theme_color_override("font_color", PAPER if on else INK)
+		(su["lbls"][1] as Label).add_theme_color_override("font_color", PAPER if on else INK)
+		(su["lbls"][2] as Label).add_theme_color_override("font_color", PAPER if on else MUT)
+		(su["chip_l"] as Label).text = "Идёт" if is_a else ("Связь" if is_s else "Начать")
+		(su["chip_l"] as Label).add_theme_color_override("font_color", PAPER if on else INK)
+		(su["chip"] as PanelContainer).add_theme_stylebox_override("panel", sbox(INK if on else PAPER, PAPER if on else INK, 2, 6))
+		(su["link"] as Control).visible = link_open() and not is_a
+		(su["link_l"] as Label).text = "снять" if is_s else "связь"
 	for m in market_ui:
 		var ok2: bool = S["res"][m["give"]] >= m["n"]
 		var gm: float = 1.0 + 0.02 * float(S["lv"]["trade"]) if m["get"] == "gold" else 1.0
