@@ -52,8 +52,16 @@ jobs:
             cp -r /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/ || true
           fi
       - name: Отладочный ключ и пути Android SDK
+        env:
+          KEY_B64: ${{ secrets.MEDIEVAL_KEY_B64 }}
         run: |
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          if [ -n "$KEY_B64" ]; then
+            printf '%s' "$KEY_B64" | base64 -d > debug.keystore
+            echo "Подпись постоянным ключом из GitHub Secrets"
+          else
+            echo "::warning::Секрет MEDIEVAL_KEY_B64 не задан: APK подписан одноразовым ключом, поверх прошлой версии не установится."
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          fi
           mkdir -p ~/.config/godot
           JAVA_DIR="$(dirname "$(dirname "$(readlink -f "$(which javac)")")")"
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
@@ -71,8 +79,8 @@ jobs:
       - name: Сборка APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: ${{ secrets.MEDIEVAL_KEY_B64 != '' && 'medieval' || 'androiddebugkey' }}
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: ${{ secrets.MEDIEVAL_KEY_B64 != '' && secrets.MEDIEVAL_KEY_PASSWORD || 'android' }}
         run: |
           mkdir -v -p build/android
           godot --headless --verbose --export-debug "Android" build/android/MedievalIdle.apk
