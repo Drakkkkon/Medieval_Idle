@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
   contents: write
+concurrency: {group: 'medieval-${{ github.ref }}', cancel-in-progress: false}
 
 env:
   GODOT_VERSION: "4.4.1"
@@ -35,6 +37,7 @@ jobs:
           ls -la build/windows
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: MedievalIdle-windows
           path: build/windows/MedievalIdle.exe
 
@@ -87,6 +90,7 @@ jobs:
           ls -la build/android
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: MedievalIdle-android
           path: build/android/MedievalIdle.apk
 
